@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="titanium">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>LUTFILMS · 潜影台 — 81波段物理光谱暗房与 16F 宽色域装裱母版工作站</title>
+  <meta
+    name="description"
+    id="metaDescription"
+    content="LUTFILMS（潜影台）：380nm–780nm（81波段）朗伯-比尔物理光谱化学显影引擎、16-bit Linear Display-P3 宽色域 WebGL2 调色台与 34 款博物馆装裱画框原生桌面软件。"
+  />
+  <meta name="keywords" content="LUTFILMS, 潜影台, 光谱胶片模拟, 81波段暗房, RAW调色软件, 富士胶片模拟, Reala Ace, Kodak 2383, Display P3, 摄影画框装裱, Film Emulation, Spectral Color Grading" />
+  <meta name="author" content="DannyWu (mrdanny1024@gmail.com)" />
+  <meta name="theme-color" content="#0f1115" />
+
+  <!-- Canonical & Multilingual Alternates -->
+  <link rel="canonical" href="https://www.lutfilms.com/" />
+  <link rel="alternate" hreflang="zh-CN" href="https://www.lutfilms.com/?lang=zh" />
+  <link rel="alternate" hreflang="en" href="https://www.lutfilms.com/?lang=en" />
+  <link rel="alternate" hreflang="x-default" href="https://www.lutfilms.com/" />
+
+  <!-- OpenGraph Social Preview Card (WeChat / Xiaohongshu / Discord / LinkedIn) -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="LUTFILMS · 潜影台" />
+  <meta property="og:title" content="LUTFILMS · 潜影台 — 81λ 物理光谱化学暗房与 16F 宽色域装裱工作站" />
+  <meta property="og:description" content="传感器只记录光子抵达的坐标，而潜影赋予时间以银盐的密度。74款潜影色典、16款银盐乳剂×迫冲跳漂药水、8层在场蒙版与34款博物馆装裱画框原生桌面端。" />
+  <meta property="og:url" content="https://www.lutfilms.com/" />
+  <meta property="og:image" content="https://www.lutfilms.com/assets/og-cover.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:locale" content="zh_CN" />
+  <meta property="og:locale:alternate" content="en_US" />
+
+  <!-- X / Twitter Summary Large Image Card -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="LUTFILMS · 潜影台 — 81-Band Spectral Photochemical Darkroom" />
+  <meta name="twitter:description" content="380nm–780nm Beer-Lambert film engine, 16-bit Linear Display-P3 WebGL2 optical bench & 34 exhibition mounts for Windows & macOS." />
+  <meta name="twitter:image" content="https://www.lutfilms.com/assets/og-cover.jpg" />
+
+  <link rel="icon" type="image/png" href="./favicon.png" />
+  <link rel="manifest" href="./site.webmanifest" />
+  <link rel="stylesheet" href="./fonts/misans-vf.css" />
+  <link rel="stylesheet" href="./atelier.css" />
+
+  <!-- Schema.org Structured Data for Search Engines -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "LUTFILMS · 潜影台",
+    "alternateName": "LUTFILMS Optical Photochemical Darkroom",
+    "applicationCategory": "MultimediaApplication",
+    "applicationSubCategory": "Photography & Color Grading Workstation",
+    "operatingSystem": "Windows 10, Windows 11, macOS 12+",
+    "softwareVersion": "2.6.0",
+    "url": "https://www.lutfilms.com/",
+    "image": "https://www.lutfilms.com/assets/og-cover.jpg",
+    "downloadUrl": "https://github.com/DannyWu/lutfilms/releases/latest",
+    "license": "https://www.apache.org/licenses/LICENSE-2.0",
+    "author": {
+      "@type": "Person",
+      "name": "DannyWu",
+      "email": "mrdanny1024@gmail.com",
+      "url": "https://github.com/DannyWu"
+    },
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "CNY",
+      "description": "100% Free and Open-Source full-featured desktop workstation under Apache-2.0 License."
+    }
+  }
+  </script>
+</head>
+<body>
+  <!-- Subtle Silver-Halide Organic Grain Layer -->
+  <div class="lf-grain" aria-hidden="true"></div>
+
+  <!-- Floating Three-Island Atelier Header -->
+  <header class="lf-header">
+    <div class="lf-header-inner">
+      <a href="#top" class="lf-brand" aria-label="LUTFILMS Home">
+        <span class="lf-vermilion-dot" aria-hidden="true"></span>
+        <span class="lf-brand-en">LUTFILMS</span>
+        <span class="lf-brand-sep">/</span>
+        <span class="lf-brand-cn" data-i18n="brandSub">潜影台</span>
+        <span class="lf-ver-tag" id="navVersionTag">v2.6.0</span>
+      </a>
+
+      <nav class="lf-nav" aria-label="Primary">
+        <a href="#darkroom-compare" data-i18n="navCompare">暗房试色台</a>
+        <a href="#recipe-gallery" data-i18n="navGallery">配方长廊</a>
+        <a href="#spectral-bench" data-i18n="navSpectral">81λ 光谱物理</a>
+        <a href="#instrument-anatomy" data-i18n="navAnatomy">器物解剖</a>
+        <a href="#recipe-decoder" data-i18n="navDecoder">隐写解码</a>
+        <a href="#editions" data-i18n="navEditions">开源与下载</a>
+      </nav>
+
+      <div class="lf-header-actions">
+        <!-- 4 Signature Studio Materiality Themes -->
+        <div class="lf-theme-bar" role="radiogroup" aria-label="Studio Materiality Theme">
+          <button type="button" class="lf-theme-chip is-active" data-set-theme="titanium" data-tip="银盐钛灰 · 徕卡朱砂">
+            <i class="lf-theme-dot" style="background:#d84a38"></i>
+            <span data-i18n="themeTitanium">钛灰</span>
+          </button>
+          <button type="button" class="lf-theme-chip" data-set-theme="linen" data-tip="美术馆亚麻 · 白昼展陈">
+            <i class="lf-theme-dot" style="background:#e8dfd0;border:1px solid #8a7f6d"></i>
+            <span data-i18n="themeLinen">亚麻</span>
+          </button>
+          <button type="button" class="lf-theme-chip" data-set-theme="safelight" data-tip="暗房红灯 · 正色安全光">
+            <i class="lf-theme-dot" style="background:#ff3b2f"></i>
+            <span data-i18n="themeSafelight">红灯</span>
+          </button>
+          <button type="button" class="lf-theme-chip" data-set-theme="obsidian" data-tip="黑曜流金 · 24K 黄铜">
+            <i class="lf-theme-dot" style="background:#d6a656"></i>
+            <span data-i18n="themeObsidian">流金</span>
+          </button>
+        </div>
+
+        <!-- Bilingual Switcher -->
+        <button type="button" class="lf-lang-toggle" id="langToggleBtn" data-tip="Switch to English">EN</button>
+
+        <a href="https://github.com/DannyWu/lutfilms" target="_blank" rel="noopener noreferrer" class="lf-ghost-link">
+          GitHub
+        </a>
+        <a href="#download" class="lf-cta-mini" data-i18n="navDownloadMini">获取桌面版</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- ==================== SECTION 00: LITERARY MONOGRAPH & LIVING PRISM HERO ==================== -->
+    <section class="lf-hero">
+      <div class="lf-grid-frame lf-hero-grid">
+        <!-- 35mm Perforated Film Edge Rail -->
+        <aside class="lf-hero-rail" aria-hidden="true">
+          <span data-i18n="heroRailTop">SAFETY FILM · 81λ</span>
+          <div class="lf-sprocket-col">
+            <i></i><i></i><i></i><i></i>
+          </div>
+          <span data-i18n="heroRailMid">380–780NM · 5NM</span>
+          <div class="lf-sprocket-col">
+            <i></i><i></i><i></i><i></i>
+          </div>
+          <span data-i18n="heroRailBot">16F DISPLAY-P3</span>
+        </aside>
+
+        <!-- Poetic Typography & Download Action Column -->
+        <div class="lf-hero-copy">
+          <div class="lf-kicker">
+            <span class="lf-kicker-code" data-i18n="heroKickerCode">PHOTOCHEMICAL DARKROOM WORKSTATION</span>
+            <span class="lf-kicker-line"></span>
+            <span data-i18n="heroKickerPlatform">WINDOWS .EXE &amp; MACOS .DMG · 100% 本地显卡离线冲印</span>
+          </div>
+
+          <h1 class="lf-hero-title lf-serif" data-i18n-html="heroTitleHtml">
+            传感器只记录光子抵达的坐标，<br />而<em>潜影</em>，赋予时间以银盐的密度。
+          </h1>
+
+          <blockquote class="lf-epigraph lf-serif" data-i18n="heroQuote">
+            “从 380nm 紫罗兰边缘至 780nm 深红余晖 —— 让每一帧数码原生 RAW 底片，在你的本机显卡上重历卤化银潜影、C-41 / ECN-2 迫冲药水、双色向放大机滤色头与博物馆无酸棉纸的物理互易。”
+          </blockquote>
+
+          <div class="lf-hero-cta-row" id="download">
+            <a
+              href="https://github.com/DannyWu/lutfilms/releases/latest"
+              id="btnDownloadWin"
+              class="lf-btn lf-btn-vermilion"
+            >
+              <span class="lf-btn-main" data-i18n="btnWinMain">下载 Windows 单文件安装包 (.exe)</span>
+              <small id="winBuildMeta" data-i18n="btnWinSub">v2.6.0 · 64-bit 原生 WebView2 · Apache-2.0 开源免费</small>
+            </a>
+
+            <a
+              href="https://github.com/DannyWu/lutfilms/releases/latest"
+              id="btnDownloadMac"
+              class="lf-btn lf-btn-surface"
+            >
+              <span class="lf-btn-main" data-i18n="btnMacMain">下载 macOS 镜像 (.dmg)</span>
+              <small data-i18n="btnMacSub">Apple Silicon &amp; Intel · 原生 WKWebView</small>
+            </a>
+
+            <a href="#darkroom-compare" class="lf-inline-explore">
+              <span data-i18n="btnExploreStage">即刻进入在场暗房拖动试色</span>
+              <i aria-hidden="true">→</i>
+            </a>
+          </div>
+
+          <!-- Collapsible First-Launch OS Trust & SHA-256 Checksum Drawer -->
+          <details class="lf-trust-drawer">
+            <summary>
+              <span data-i18n="trustSummary">首次安装系统安全放行说明与 SHA-256 离线校验</span>
+            </summary>
+            <div class="lf-trust-content">
+              <p data-i18n-html="trustBodyHtml">
+                <strong>为什么首次打开可能有系统提示？</strong> 潜影台坚持零云端账号追踪与 Apache-2.0 纯本地开源架构。Windows 首次启动安装向导若遇 SmartScreen 提示，点击「更多信息 → 仍要运行」即可；macOS 首次拖入 Applications 后若遇 Gatekeeper 提示，在「系统设置 → 隐私与安全性」点击「仍要打开」即可永久放行。
+              </p>
+              <div class="lf-sha-bar">
+                <span class="lf-sha-code" id="heroShaValue">SHA-256: dccce156286ab91f79c69fcbe2c87d880833c35e1d2672bf92baeeece154fd20</span>
+                <button type="button" class="lf-mini-action" id="btnCopySha" data-i18n="btnCopySha">复制安装包 SHA-256</button>
+              </div>
+            </div>
+          </details>
+
+          <dl class="lf-Telemetry-ledger">
+            <div>
+              <dt data-i18n="stat1Label">连续光谱积分维度</dt>
+              <dd data-i18n="stat1Val">81 波段</dd>
+              <small data-i18n="stat1Sub">380–780nm · 5nm 步进</small>
+            </div>
+            <div>
+              <dt data-i18n="stat2Label">潜影色典与母本库</dt>
+              <dd data-i18n="stat2Val">74 款</dd>
+              <small data-i18n="stat2Sub">33³ 四面体 GPU 插值</small>
+            </div>
+            <div>
+              <dt data-i18n="stat3Label">全链路着色精度</dt>
+              <dd data-i18n="stat3Val">16-Bit</dd>
+              <small data-i18n="stat3Sub">Linear Display-P3 浮点</small>
+            </div>
+            <div>
+              <dt data-i18n="stat4Label">艺术与集邮装裱</dt>
+              <dd data-i18n="stat4Val">34 款</dd>
+              <small data-i18n="stat4Sub">矢量徽标 + 300DPI 画册</small>
+            </div>
+          </dl>
+        </div>
+
+        <!-- Interactive Living 81λ Dichroic Enlarger Prism & Leica Aperture Barrel -->
+        <div class="lf-hero-optics-card">
+          <div class="lf-optics-head">
+            <span data-i18n="prismCaptionTop">DURST DICHROIC ENLARGER HEAD · INTERACTIVE CAUSTIC</span>
+            <span class="lf-optics-readout" id="prismLiveReadout">λ = 545 nm · f/2.8</span>
+          </div>
+          <canvas id="heroOpticsCanvas" width="520" height="390"></canvas>
+          <div class="lf-optics-foot">
+            <span data-i18n="prismCaptionHint">移动光标改变入射准直光束角度 · 观察 380–780nm 色散响应</span>
+            <span>D_MAX 2.84</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 01: WEBGL2 IN-SITU PHOTOCHEMICAL STAGE ==================== -->
+    <section class="lf-section" id="darkroom-compare">
+      <div class="lf-grid-frame">
+        <div class="lf-sec-header">
+          <div>
+            <span class="lf-sec-index" data-i18n="sec1Index">01 / IN-SITU PHOTOCHEMICAL CONTACT STAGE</span>
+            <h2 class="lf-sec-title lf-serif" data-i18n="sec1Title">在场显影前后对比台</h2>
+          </div>
+          <p class="lf-sec-sub" data-i18n-html="sec1SubHtml">
+            基于浏览器实时 <strong>WebGL2 光谱着色器</strong> 驱动：拖动画面中央的徕卡朱砂棱镜对比未调色线性传感器原片与银盐成片，切换 <strong>五格分步印相试条</strong> 或开启 <strong>250% 蔡司圆盘光学放大镜</strong> 审视片基红晕与颗粒，亦可直接把你的照片拖入画布。
+          </p>
+        </div>
+
+        <div class="lf-stage-shell">
+          <!-- Top Bar 1: Real Master Photographic Plates + User Photo Drop + Optical Inspection Modes -->
+          <div class="lf-stage-topbar">
+            <div class="lf-pill-group" role="group" aria-label="Master Plates">
+              <span class="lf-ctrl-label" data-i18n="lblPlates">实拍底片</span>
+              <button type="button" class="lf-pill is-active" data-scene="kyoto" data-i18n="plateKyoto">01 京都雨夜木町</button>
+              <button type="button" class="lf-pill" data-scene="portrait" data-i18n="platePortrait">02 暮色车窗肖像</button>
+              <button type="button" class="lf-pill" data-scene="alpine" data-i18n="plateAlpine">03 阿尔卑斯日照金山</button>
+              <button type="button" class="lf-pill" data-scene="chart" data-i18n="plateChart">04 24色卡光学标板</button>
+              <label class="lf-pill lf-upload-pill">
+                <input type="file" id="userPhotoInput" accept="image/*" hidden />
+                <span data-i18n="plateUpload">+ 拖入你的照片试色</span>
+              </label>
+            </div>
+
+            <div class="lf-pill-group" role="group" aria-label="Optical Inspection Mode">
+              <span class="lf-ctrl-label" data-i18n="lblInspectMode">检视仪器</span>
+              <button type="button" class="lf-pill is-active" data-mode-btn="split" data-i18n="modeSplit">分屏棱镜</button>
+              <button type="button" class="lf-pill" data-mode-btn="strip" data-i18n="modeStrip">五格试条</button>
+              <button type="button" class="lf-pill" data-mode-btn="loupe" data-i18n="modeLoupe">蔡司放大镜</button>
+              <button type="button" class="lf-pill lf-hold-btn" id="btnHoldOriginal" data-i18n="btnHoldRaw">按住看原片</button>
+            </div>
+          </div>
+
+          <!-- Top Bar 2: 6 Exhibition Frames -->
+          <div class="lf-stage-subbar">
+            <div class="lf-pill-group" role="group" aria-label="Exhibition Mount">
+              <span class="lf-ctrl-label" data-i18n="lblFrames">展览装裱</span>
+              <button type="button" class="lf-pill is-active" data-frame="gallery" data-i18n="frameGallery">画廊白卡铭牌</button>
+              <button type="button" class="lf-pill" data-frame="stamp" data-i18n="frameStamp">镂空齿孔邮票</button>
+              <button type="button" class="lf-pill" data-frame="hasselblad" data-i18n="frameHasselblad">哈苏 6×6 V槽</button>
+              <button type="button" class="lf-pill" data-frame="cyanotype" data-i18n="frameCyanotype">1842 古典蓝晒</button>
+              <button type="button" class="lf-pill" data-frame="kintsugi" data-i18n="frameKintsugi">侘寂 24K 金缮</button>
+              <button type="button" class="lf-pill" data-frame="none" data-i18n="frameNone">纯净无框</button>
+            </div>
+            <span class="lf-mono" style="font-size:11px;color:var(--ink-3)" id="stageTechReadout">WEBGL2 16F SHADER · 60FPS</span>
+          </div>
+
+          <!-- Interactive Split-Curtain / 5-Step Test Strip / Zeiss 250% Loupe Viewport -->
+          <div class="lf-compare-viewport" id="compareViewport" data-mode="split">
+            <canvas id="compareCanvas" width="1280" height="800"></canvas>
+
+            <div class="lf-badge-side lf-badge-before" id="badgeBefore">
+              <span data-i18n="badgeBeforeTitle">BEFORE · LINEAR SENSOR RAW</span>
+              <small data-i18n="badgeBeforeSub">D65 线性传感器未调色底片</small>
+            </div>
+            <div class="lf-badge-side lf-badge-after" id="badgeAfter">
+              <span id="afterLookBadge">FUJIFILM REALA ACE · RA</span>
+              <small id="afterChemBadge">81λ FOURTH CYAN LAYER · FRONTIER SP-3000</small>
+            </div>
+
+            <div class="lf-mode-banner" id="modeBanner" hidden></div>
+
+            <!-- Draggable Leica Vermilion Split Handle -->
+            <div class="lf-split-line" id="splitLine" style="left: 48%">
+              <div class="lf-split-knob" role="slider" tabindex="0" aria-label="Before After Split Slider" aria-valuemin="2" aria-valuemax="98" aria-valuenow="48">
+                <span>‹</span>
+                <i></i>
+                <span>›</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bottom Instrument Deck: 6 Emulsions + 3 Moving Lens Vernier Drums + Live RGB Parade Scope -->
+          <div class="lf-stage-deck">
+            <div class="lf-stock-strip" id="stockStrip" role="radiogroup" aria-label="Film Emulsion Stock">
+              <button type="button" class="lf-stock-btn is-active" data-stock="reala-ace">
+                <span class="lf-stock-code">RA 100 · C-41</span>
+                <strong data-i18n="stockReala">REALA ACE · 第四青敏层</strong>
+                <i class="lf-swatch-bar"><b style="background:#264a62"></b><b style="background:#487b63"></b><b style="background:#df9d83"></b></i>
+              </button>
+              <button type="button" class="lf-stock-btn" data-stock="kodak-2383">
+                <span class="lf-stock-code">5219 → 2383</span>
+                <strong data-i18n="stock2383">Vision3 500T · 院线印片</strong>
+                <i class="lf-swatch-bar"><b style="background:#133b4b"></b><b style="background:#c67939"></b><b style="background:#f1d59c"></b></i>
+              </button>
+              <button type="button" class="lf-stock-btn" data-stock="classic-neg">
+                <span class="lf-stock-code">CN 400 · C-41</span>
+                <strong data-i18n="stockClassicNeg">CLASSIC Neg. · 经典负片</strong>
+                <i class="lf-swatch-bar"><b style="background:#1f4447"></b><b style="background:#c9694a"></b><b style="background:#e3d8c6"></b></i>
+              </button>
+              <button type="button" class="lf-stock-btn" data-stock="olympus-blue">
+                <span class="lf-stock-code">E-1 · ZUIKO CCD</span>
+                <strong data-i18n="stockOlympus">Olympus Blue · 瑞光钴蓝</strong>
+                <i class="lf-swatch-bar"><b style="background:#133e7c"></b><b style="background:#387ba6"></b><b style="background:#eae3d1"></b></i>
+              </button>
+              <button type="button" class="lf-stock-btn" data-stock="ilford-hp5">
+                <span class="lf-stock-code">HP5 · PUSH +2</span>
+                <strong data-i18n="stockHp5">Ilford HP5 · 银盐迫冲黑白</strong>
+                <i class="lf-swatch-bar"><b style="background:#181819"></b><b style="background:#747472"></b><b style="background:#eae8e0"></b></i>
+              </button>
+              <button type="button" class="lf-stock-btn" data-stock="black-gold">
+                <span class="lf-stock-code">24K · BLEACH</span>
+                <strong data-i18n="stockNoir">黑金夜景 · 24K 流金跳漂</strong>
+                <i class="lf-swatch-bar"><b style="background:#0c0f14"></b><b style="background:#8f6526"></b><b style="background:#f0cc7c"></b></i>
+              </button>
+            </div>
+
+            <div class="lf-instrument-row">
+              <!-- Drum 1: Exposure EV -->
+              <div class="lf-vernier-box">
+                <div class="lf-vernier-head">
+                  <span data-i18n="dialEvLabel">曝光补偿 Exposure</span>
+                  <button type="button" class="lf-vernier-val" id="valEv" data-tip="点击归零 / Reset">+0.00 EV</button>
+                </div>
+                <div class="lf-vernier-drum" id="drumEv" tabindex="0" role="slider" aria-label="Exposure EV">
+                  <canvas id="canvasDrumEv" width="280" height="32"></canvas>
+                </div>
+              </div>
+
+              <!-- Drum 2: Dichroic Y/B Head -->
+              <div class="lf-vernier-box">
+                <div class="lf-vernier-head">
+                  <span data-i18n="dialWbLabel">双色向色温 Dichroic Y/B</span>
+                  <button type="button" class="lf-vernier-val" id="valWb" data-tip="点击归零 / Reset">0 Y/B</button>
+                </div>
+                <div class="lf-vernier-drum" id="drumWb" tabindex="0" role="slider" aria-label="Dichroic Warmth">
+                  <canvas id="canvasDrumWb" width="280" height="32"></canvas>
+                </div>
+              </div>
+
+              <!-- Drum 3: Film Base Halation & Grain -->
+              <div class="lf-vernier-box">
+                <div class="lf-vernier-head">
+                  <span data-i18n="dialHalLabel">红晕与颗粒 Halation</span>
+                  <button type="button" class="lf-vernier-val" id="valHal" data-tip="点击复位 / Reset">32%</button>
+                </div>
+                <div class="lf-vernier-drum" id="drumHal" tabindex="0" role="slider" aria-label="Halation and Grain">
+                  <canvas id="canvasDrumHal" width="280" height="32"></canvas>
+                </div>
+              </div>
+
+              <!-- Live Real-Time RGB Parade Scope -->
+              <div class="lf-scope-box">
+                <div class="lf-vernier-head">
+                  <span class="lf-mono" style="font-size:10px" data-i18n="scopeLabel">LIVE RGB PARADE · 实时波形</span>
+                </div>
+                <canvas id="miniScopeCanvas" width="240" height="34"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 02: LATENT STEGANOGRAPHIC RECIPE GALLERY ==================== -->
+    <section class="lf-section" id="recipe-gallery">
+      <div class="lf-grid-frame">
+        <div class="lf-sec-header">
+          <div>
+            <span class="lf-sec-index" data-i18n="sec2Index">02 / LATENT STEGANOGRAPHIC RECIPE GALLERY</span>
+            <h2 class="lf-sec-title lf-serif" data-i18n="sec2Title">潜影配方长廊：可看、可试、可带走的暗房母本</h2>
+          </div>
+          <p class="lf-sec-sub" data-i18n-html="sec2SubHtml">
+            每一张配方卡不仅是一幅摄影作品，其 PNG 二进制内部更通过 <strong>IEEE 802.3 CRC-32 无损隐写块</strong> 封存了整套 81λ 胶卷、冲印药水、曲线与画框参数。点击「上台试色」立即在上方对比台体验，或点击「下载隐写配方卡 .PNG」直接拖入桌面软件一键复现。
+          </p>
+        </div>
+
+        <div class="lf-recipe-grid" id="recipeGalleryGrid">
+          <!-- Populated dynamically from LUTFILMS_GALLERY_RECIPES with live graded previews -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 03: 81-BAND SPECTRAL PHOTOCHEMISTRY ==================== -->
+    <section class="lf-section" id="spectral-bench">
+      <div class="lf-grid-frame lf-two-col">
+        <div class="lf-col-copy">
+          <span class="lf-sec-index" data-i18n="sec3Index">03 / 380NM–780NM BEER-LAMBERT PHOTOCHEMISTRY</span>
+          <h2 class="lf-sec-title lf-serif" data-i18n-html="sec3TitleHtml">光谱与空间双核解耦：<br />20ms 化学矩阵求解，60fps 零延迟。</h2>
+          <p class="lf-body-text" data-i18n-html="sec3LeadHtml">
+            传统 CPU 逐像素光谱模拟处理一张五千万像素 RAW 往往卡顿数秒。潜影台独创<strong>「后端 33³ 朗伯-比尔化学流形积分 + 前端 WebGL2 RGBA16F 空间邻域物理着色」</strong>双核架构：
+          </p>
+
+          <ul class="lf-spec-list">
+            <li>
+              <strong data-i18n="specItem1Title">一阶 · 16 款物理标定乳剂 × 迫冲/跳漂药水</strong>
+              <span data-i18n="specItem1Desc">精确建模感蓝、感绿、感红（及富士第四青敏层）潜影特性曲线，复现 C-41、ECN-2 电影原汤、E-6 负片正冲交叉偏色与 Bleach Bypass 金属留银密度。</span>
+            </li>
+            <li>
+              <strong data-i18n="specItem2Title">二阶 · Durst 双色向 Y/M/C 滤色头与六大印相介质</strong>
+              <span data-i18n="specItem2Desc">遵循传统暗房负正互易物理（+Yellow 滤片阻挡蓝光使印相成片更清冽），自由印相至 Kodak Endura、2383 院线拷贝正片或魔术手 Frontier SP-3000。</span>
+            </li>
+            <li>
+              <strong data-i18n="specItem3Title">三阶 · 毫米级真实片门画幅耦合与 DIR 层间抑制</strong>
+              <span data-i18n="specItem3Desc">从 135 半格 (18×24mm)、哈苏 6×6 到 4×5 大画幅页片，按真实物理片门尺寸自动缩放卤化银颗粒、片基背散射红晕（Halation）与层间微反差半径。</span>
+            </li>
+          </ul>
+
+          <div class="lf-process-pills" id="spectralProcessGroup">
+            <button type="button" class="lf-pill is-active" data-proc="c41" data-i18n="procC41">C-41 标准显影</button>
+            <button type="button" class="lf-pill" data-proc="ecn2" data-i18n="procEcn2">ECN-2 电影原汤</button>
+            <button type="button" class="lf-pill" data-proc="push2" data-i18n="procPush2">Push +2 迫冲硬调</button>
+            <button type="button" class="lf-pill" data-proc="xpro" data-i18n="procXpro">E-6 负片正冲</button>
+            <button type="button" class="lf-pill" data-proc="bleach" data-i18n="procBleach">跳漂留银 65%</button>
+          </div>
+        </div>
+
+        <div class="lf-col-visual">
+          <div class="lf-spectrometer-card">
+            <div class="lf-spectro-top">
+              <span>SPECTRAL DENSITY &amp; SILVER RETENTION · D(λ)</span>
+              <span class="lf-mono" id="spectroFormula">∫ 380..780nm · T(λ) = 10⁻ᴰ⁽ᵏ⁾</span>
+            </div>
+            <canvas id="spectrumCanvas" width="620" height="330"></canvas>
+            <div class="lf-spectro-legend">
+              <span><i style="background:#d9a441"></i><b style="font-weight:450" data-i18n="legendYellow">Yellow 感蓝染料层 (436nm)</b></span>
+              <span><i style="background:#cf4d7a"></i><b style="font-weight:450" data-i18n="legendMagenta">Magenta 感绿染料层 (546nm)</b></span>
+              <span><i style="background:#3d9bb8"></i><b style="font-weight:450" data-i18n="legendCyan">Cyan 感红染料层 (654nm)</b></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 04: INTERACTIVE WORKSTATION ANATOMY ==================== -->
+    <section class="lf-section" id="instrument-anatomy">
+      <div class="lf-grid-frame">
+        <div class="lf-sec-header">
+          <div>
+            <span class="lf-sec-index" data-i18n="sec4Index">04 / TACTILE INSTRUMENT ANATOMY</span>
+            <h2 class="lf-sec-title lf-serif" data-i18n-html="sec4TitleHtml">拒绝千篇一律的网页工具感，<br />像拧动精密机械镜头一样冲印作品。</h2>
+          </div>
+          <p class="lf-sec-sub" data-i18n="sec4Sub">
+            四套器物材质主题（连同 Windows / macOS 原生窗口标题栏一体联动），全键盘盲操与画布在场直接操控。
+          </p>
+        </div>
+
+        <div class="lf-anatomy-shell">
+          <div class="lf-anatomy-tabs" id="anatomyTabs">
+            <button type="button" class="lf-anat-tab is-active" data-anat="0">
+              <h3 data-i18n="anatTab1">01 · 原生 16F RAW 直解与最优传输吸色</h3>
+              <p data-i18n="anatTab1Desc">基于 LibRaw 直读索尼 ARW、富士 RAF、佳能 CR3、尼康 NEF、哈苏 3FR、徕卡 DNG 传感器原始数据；内置暗电流扣除、1.38× OKLab 感知色度补偿与闭环自动测光，并支持从任意参考样片通过 Monge-Kantorovich 最优传输反解 33³ .cube。</p>
+            </button>
+            <button type="button" class="lf-anat-tab" data-anat="1">
+              <h3 data-i18n="anatTab2">02 · 八层在场局部蒙版与双圈羽化画笔</h3>
+              <p data-i18n="anatTab2Desc">支持最多 8 层叠加选区（线性渐变、可旋转径向椭圆、双圈羽化自由画笔、明度范围与色相范围），直接在照片上拖拽琥珀色控制轴，独立精修每层局部的曝光、色温、去雾与锐化。</p>
+            </button>
+            <button type="button" class="lf-anat-tab" data-anat="2">
+              <h3 data-i18n="anatTab3">03 · 四合一专业审片示波器与蔡司圆盘放大镜</h3>
+              <p data-i18n="anatTab3Desc">右上常驻 64 阶直方图、RGB Parade 三路分量波形、带标准肤色基准轴的 SMPTE 矢量示波器及安塞尔·亚当斯 Zone 0–X 十区曝光伪色；按住 Z 键随时唤起 200%/400% 圆盘像素放大镜。</p>
+            </button>
+            <button type="button" class="lf-anat-tab" data-anat="3">
+              <h3 data-i18n="anatTab4">04 · 传奇老镜光学性格与有机银盐痕迹</h3>
+              <p data-i18n="anatTab4Desc">物理复刻八枚玉切向微旋焦、Noctilux 猫眼口径蚀、2× 柱面变形宽银幕水平拉丝眩光、大画幅沙姆定律移轴焦平面，以及海绵老化光谱漏光与 135 第一帧片头半烧灼。</p>
+            </button>
+            <button type="button" class="lf-anat-tab" data-anat="4">
+              <h3 data-i18n="anatTab5">05 · 34 款防碰撞装裱画框与 300 DPI 画册 PDF</h3>
+              <p data-i18n="anatTab5Desc">涵盖镂空齿孔集邮邮票、1842 手刷蓝晒、侘寂 24K 金缮、宋代宣和立轴、五大佳节礼笺与马格南接触印相表；自动读取每张照片独立 EXIF 与 18 款矢量相机徽标，一键输出多页摄影集 Zine PDF。</p>
+            </button>
+          </div>
+
+          <div class="lf-anatomy-stage">
+            <div class="lf-optics-head">
+              <span id="anatomyDiagramTitle">OPTICAL SUBSYSTEM · 01 LIBRAW 16F &amp; OPTIMAL TRANSPORT</span>
+              <span class="lf-optics-readout">LINEAR DISPLAY-P3</span>
+            </div>
+            <canvas id="anatomyCanvas" width="580" height="360"></canvas>
+            <div class="lf-optics-foot">
+              <span>SHORTCUTS: [C] CROP · [M] MASK · [Z] ZEISS LOUPE · [TAB] PURE VIEW</span>
+              <span>CTRL+K PALETTE</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 05: LIVE RECIPE CARD PNG STEGANOGRAPHY INSPECTOR ==================== -->
+    <section class="lf-section" id="recipe-decoder">
+      <div class="lf-grid-frame lf-two-col">
+        <div class="lf-col-copy">
+          <span class="lf-sec-index" data-i18n="sec5Index">05 / CLIENT-SIDE PNG tEXt CHUNK INSPECTOR</span>
+          <h2 class="lf-sec-title lf-serif" data-i18n-html="sec5TitleHtml">隐写配方解码舱：<br />当场透视 PNG 图像里的暗房基因。</h2>
+          <p class="lf-body-text" data-i18n="sec5Body1">
+            潜影台导出的（或你在上方「潜影配方长廊」刚下载的）每一张配方分享卡 PNG 内部，都在 IEND 块前无损注入了带 CRC-32 校验的 LutFilmsRecipe 数据块。
+          </p>
+          <p class="lf-body-text" data-i18n="sec5Body2">
+            将任意潜影配方卡 PNG 拖入右侧解码舱，无需上传任何服务器，纯浏览器本地即时解包完整光学 JSON 参数：
+          </p>
+          <div class="lf-process-pills">
+            <button type="button" class="lf-btn lf-btn-surface" id="btnLoadDemoCard">
+              <span class="lf-btn-main" data-i18n="btnInspectSample">一键解析内置隐写配方卡</span>
+            </button>
+            <button type="button" class="lf-btn lf-btn-surface" id="btnDownloadDecodedJson" hidden>
+              <span class="lf-btn-main" data-i18n="btnDownloadJson">导出解析出的 .lutfilms.json</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="lf-col-visual">
+          <div class="lf-decoder-dropzone" id="recipeDropzone">
+            <input type="file" id="recipeFileInput" accept="image/png,.json" hidden />
+            <div class="lf-decoder-head">
+              <span>PNG tEXt CRC-32 CHUNK INSPECTOR · 0-SERVER LOCAL</span>
+              <button type="button" class="lf-mini-action" id="btnPickRecipeFile" data-i18n="btnPickPng">选择本地 PNG / JSON</button>
+            </div>
+            <pre class="lf-decoder-output" id="recipeOutput" data-i18n="decoderPlaceholder">// 将上方「潜影配方长廊」下载的 .PNG 配方卡（或桌面端导出的分享卡）拖入此处，
+// 纯浏览器本地即时透视隐藏在 PNG 像素之外的 81λ 光学显影配方...</pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 06: APACHE-2.0 OPEN SOURCE, FULL RELEASE & SPONSORSHIP ==================== -->
+    <section class="lf-section" id="editions">
+      <div class="lf-grid-frame">
+        <div class="lf-sec-header">
+          <div>
+            <span class="lf-sec-index" data-i18n="sec6Index">06 / ZERO-CLOUD SOVEREIGNTY &amp; APACHE-2.0 OPEN SOURCE</span>
+            <h2 class="lf-sec-title lf-serif" data-i18n="sec6Title">100% 开源全功能免费，零云端上传的纯粹暗房。</h2>
+          </div>
+          <p class="lf-sec-sub" data-i18n="sec6Sub">
+            基于 Apache-2.0 协议面向全球摄影师与色彩科学社区全功能开放：百兆相机 RAW 原片全程仅在本机显卡与硬盘离线显影，无订阅锁、无账号追踪、无任何功能阉割。
+          </p>
+        </div>
+
+        <div class="lf-edition-grid">
+          <div class="lf-edition-card is-featured">
+            <div class="lf-ed-head">
+              <span class="lf-ed-tag is-vermilion" data-i18n="edAppTag">FULL DESKTOP RELEASE · FOREVER FREE</span>
+              <h3 class="lf-serif" data-i18n="edAppTitle">LUTFILMS 开源全功能桌面版</h3>
+              <div class="lf-ed-price" data-i18n-html="edAppPriceHtml">¥ 0 <span>/ 全功能解锁 · 免注册免激活</span></div>
+            </div>
+            <ul class="lf-ed-features">
+              <li data-i18n="edAppF1">全厂牌相机原生 RAW 16-bit Linear Display-P3 宽色域传感器直解与文件夹秒开挑片</li>
+              <li data-i18n="edAppF2">完整开放 74 款潜影色典、外部 .cube 文件夹批量导入与参考样片最优传输吸色</li>
+              <li data-i18n="edAppF3">全量开放 16 款物理标定 81λ 光谱胶卷 × C-41/ECN-2/E-6 迫冲跳漂药水库与 .cube 导出</li>
+              <li data-i18n="edAppF4">8 层在场局部蒙版、16F 线性污点修复画笔、全屏接触灯箱、双图比对与选择性参数同步</li>
+              <li data-i18n="edAppF5">原画级 6400px JPG / 无损 PNG / 16-bit TIFF、九宫格透明签名水印与 300 DPI 画册 PDF</li>
+            </ul>
+            <a href="#download" class="lf-btn lf-btn-vermilion lf-btn-block">
+              <span class="lf-btn-main" data-i18n="edAppBtn">免费下载全功能桌面版</span>
+            </a>
+          </div>
+
+          <div class="lf-edition-card">
+            <div class="lf-ed-head">
+              <span class="lf-ed-tag" data-i18n="edOssTag">APACHE-2.0 OPEN SOURCE</span>
+              <h3 class="lf-serif" data-i18n="edOssTitle">开源仓库与色彩科学共建</h3>
+              <div class="lf-ed-price" data-i18n-html="edOssPriceHtml">GitHub <span>/ 架构透明 · 100% 独立自研</span></div>
+            </div>
+            <ul class="lf-ed-features">
+              <li data-i18n="edOssF1">81 波段朗伯-比尔光谱求解器、WebGL2 着色管线与 34 款防碰撞装裱引擎完整开源</li>
+              <li data-i18n="edOssF2">零遥测、零云端上传，所有图像解码与 GPU 着色均在本地物理隔绝环境下运行</li>
+              <li data-i18n="edOssF3">内置发行包离线 SHA-256 完整性校验、随包开源许可清单与双源版本更新检测</li>
+              <li data-i18n="edOssF4">欢迎全球摄影师、暗房印相师与开发者提交 PR 共建新乳剂特性曲线与艺术画框</li>
+            </ul>
+            <a
+              href="https://github.com/DannyWu/lutfilms"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="lf-btn lf-btn-surface lf-btn-block"
+            >
+              <span class="lf-btn-main" data-i18n="edOssBtn">访问 GitHub 开源仓库</span>
+            </a>
+          </div>
+
+          <div class="lf-edition-card">
+            <div class="lf-ed-head">
+              <span class="lf-ed-tag" data-i18n="edSponsorTag">CREATOR SPONSORSHIP</span>
+              <h3 class="lf-serif" data-i18n="edSponsorTitle">创作者赞赏与持续维护</h3>
+              <div class="lf-ed-price" data-i18n-html="edSponsorPriceHtml">自愿赞赏 <span>/ 点亮 Star 助力长期演进</span></div>
+            </div>
+            <ul class="lf-ed-features">
+              <li data-i18n="edSponsorF1">由独立作者 DannyWu 设计与研发，坚持无广告、无订阅制、无功能阉割的器物美学</li>
+              <li data-i18n="edSponsorF2">桌面客户端「首选项 → 关于与致谢」内置微信 / 支付宝自愿赞赏通道</li>
+              <li data-i18n="edSponsorF3">每一颗 GitHub Star 与每一张潜影隐写配方卡的分享，都是项目持续迭代的动力</li>
+              <li data-i18n="edSponsorF4">欢迎通过 GitHub Issues 或邮件反馈新机身 RAW 适配需求与专业暗房工作流建议</li>
+            </ul>
+            <a
+              href="https://github.com/DannyWu/lutfilms"
+              id="btnSponsorCreator"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="lf-btn lf-btn-surface lf-btn-block"
+            >
+              <span class="lf-btn-main" data-i18n="edSponsorBtn">前往 GitHub 点亮 Star 支持</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="lf-footer">
+    <div class="lf-grid-frame">
+      <div class="lf-footer-inner">
+        <div class="lf-footer-left">
+          <div class="lf-brand">
+            <span class="lf-vermilion-dot" aria-hidden="true"></span>
+            <span class="lf-brand-en">LUTFILMS</span>
+            <span class="lf-brand-sep">·</span>
+            <span class="lf-brand-cn">潜影台</span>
+          </div>
+          <p data-i18n-html="footerDesignedByHtml">光学架构与工程设计：<strong>DannyWu</strong> (<a href="mailto:mrdanny1024@gmail.com">mrdanny1024@gmail.com</a>)</p>
+          <p class="lf-mono-note" id="footerShaNote">Latest Release Manifest: /releases/latest.json · Apache-2.0 Open Source</p>
+          <p class="lf-mono-note" data-i18n="footerColophon">COLOPHON · SET IN XIAOMI MISANS VF · 100% LOCAL SILICON OPTICS</p>
+        </div>
+
+        <div class="lf-footer-links">
+          <a href="https://www.lutfilms.com">www.lutfilms.com</a>
+          <a href="https://github.com/DannyWu/lutfilms" target="_blank" rel="noopener noreferrer">GitHub Repository</a>
+          <a href="https://github.com/DannyWu/lutfilms/releases" target="_blank" rel="noopener noreferrer">Release Archive</a>
+          <a href="./releases/latest.json" target="_blank" rel="noopener noreferrer">latest.json</a>
+          <a href="./sitemap.xml" target="_blank" rel="noopener noreferrer">Sitemap</a>
+        </div>
+      </div>
+      <p class="lf-trademark-note" data-i18n="footerTrademarkNotice">
+        第三方商标非官方关联声明：本软件与网站中提及的相机、镜头、胶卷与相纸品牌名称（如 Fujifilm、Kodak、Leica、Hasselblad、Sony、Zeiss、Nikon、Canon、Olympus、Minolta、Ricoh、Ilford、Polaroid 等）仅用于拍摄 EXIF 元数据指代与传统银盐感光度学术参照，相关商标均归各自权利人所有。LUTFILMS · 潜影台为基于 Apache-2.0 协议发布的独立开源项目，与上述任何品牌不存在官方隶属、授权或赞助关系。
+      </p>
+    </div>
+  </footer>
+
+  <!-- Floating Darkroom Notification Toast -->
+  <div class="lf-toast" id="lfToast" role="status" aria-live="polite"></div>
+
+  <script src="./plates.js"></script>
+  <script src="./i18n-web.js"></script>
+  <script src="./atelier.js"></script>
+</body>
+</html>

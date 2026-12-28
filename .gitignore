@@ -1,0 +1,45 @@
+# ==================== Python & Virtual Environments ====================
+backend/.venv/
+.venv/
+venv/
+**/__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# ==================== Runtime Logs & Scratch ====================
+backend/logs/*.log
+backend/logs/*.log.*
+*.tmp
+*.bak
+
+# ==================== Node / Frontend ====================
+frontend/node_modules/
+node_modules/
+frontend/.vite/
+*.tsbuildinfo
+npm-debug.log*
+
+# ==================== Local Env, Cold-Storage Keys & OS Metadata ====================
+.secrets/
+*master_key*
+*signing_seed*
+.env
+.env.*
+!.env.example
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# ==================== Desktop Packaging Build Outputs ====================
+dist/
+build/
+packaging/dist/
+packaging/build/
+desktop/src-tauri/target/
+desktop/src-tauri/binaries/*
+!desktop/src-tauri/binaries/.gitkeep
+
+

@@ -1,0 +1,17 @@
+{
+  "name": "LUTFILMS · 潜影台",
+  "short_name": "LUTFILMS",
+  "description": "81-Band Physical Spectral Photochemical Darkroom & 16-bit Linear Display-P3 Optical Grading Workstation",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#101216",
+  "theme_color": "#d84a38",
+  "icons": [
+    {
+      "src": "./favicon.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
+

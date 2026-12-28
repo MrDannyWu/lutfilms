@@ -1,0 +1,91 @@
+name: Release LUTFILMS Desktop (Windows Setup .exe & macOS .dmg)
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install frontend & backend dependencies
+        shell: pwsh
+        run: |
+          npm ci --prefix frontend
+          python -m venv backend/.venv
+          backend/.venv/Scripts/python.exe -m pip install --upgrade pip pyinstaller
+          backend/.venv/Scripts/python.exe -m pip install -r backend/requirements.txt
+      - name: Run frontend production build & backend pytest gate
+        shell: pwsh
+        run: |
+          npm run build --prefix frontend
+          backend/.venv/Scripts/python.exe -m pytest -c backend/pytest.ini backend/tests -v
+      - name: Build Windows Setup Installer (.exe), Portable (.zip) & latest.json
+        shell: pwsh
+        run: |
+          pwsh -NoProfile -File packaging/build_windows.ps1 -SkipFrontend -BuildInstaller
+          $ver = (Get-Content VERSION -Raw).Trim()
+          Compress-Archive -Path dist/LUTFILMS/* -DestinationPath "dist/LUTFILMS-v${ver}-Windows-x64-Portable.zip" -CompressionLevel Optimal -Force
+      - uses: actions/upload-artifact@v4
+        with:
+          name: LUTFILMS-Windows-x64
+          path: |
+            dist/LUTFILMS_Setup_v*_x64.exe
+            dist/LUTFILMS-v*-Windows-x64-Portable.zip
+            dist/latest.json
+
+  build-macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install frontend & backend dependencies
+        run: |
+          npm ci --prefix frontend
+          python3 -m venv backend/.venv
+          backend/.venv/bin/python -m pip install --upgrade pip pyinstaller
+          backend/.venv/bin/python -m pip install -r backend/requirements.txt
+      - name: Build & verify macOS LUTFILMS.app and drag-to-Applications .dmg
+        run: |
+          chmod +x packaging/build_macos.sh
+          ./packaging/build_macos.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: LUTFILMS-macOS-DMG
+          path: dist/LUTFILMS-v*-macOS-*.dmg
+
+  publish-github-release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [build-windows, build-macos]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: release_assets
+          merge-multiple: true
+      - name: Publish Installers & latest.json to GitHub Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: |
+            release_assets/LUTFILMS_Setup_v*_x64.exe
+            release_assets/LUTFILMS-v*-Windows-x64-Portable.zip
+            release_assets/LUTFILMS-v*-macOS-*.dmg
+            release_assets/latest.json

@@ -1,0 +1,8 @@
+{
+  "version": "2.6.0",
+  "publishedAt": "2026-12-28",
+  "downloadUrl": "https://github.com/DannyWu/lutfilms/releases/download/v2.6.0/LUTFILMS_Setup_v2.6.0_x64.exe",
+  "releaseUrl": "https://github.com/DannyWu/lutfilms/releases/tag/v2.6.0",
+  "sha256": "dccce156286ab91f79c69fcbe2c87d880833c35e1d2672bf92baeeece154fd20",
+  "notes": "- 全面转型为 Apache-2.0 全功能免费开源架构： 移除前后端与桌面打包流程中的商业分级门禁与激活模块，全量默认开放全厂牌相机 16-bit 原生 RAW 直解、全部 16 款 81λ 光谱乳剂与迫冲/跳漂药水库、8 层在场局部蒙版、6400px 无损 PNG / 16-bit TIFF、.cube 3D LUT、批量 ZIP 与 300 DPI 摄影画册 Zine PDF 导出； 精简顶栏与首选项弹窗界面，保留「关于与致谢」中的开源技术致敬与创作者自愿赞赏支持通道； 官方网站（website/）同步升级为中英双语全功能免费桌面版下载、GitHub 开源共建与创作者赞赏页面。\n- 补齐第三方商标非官方关联声明与安装包随附开源协议文件： 在桌面客户端「关于与致谢」、官方网站页脚、LICENSE、THIRD_PARTY_NOTICES.md 与 README.md 中新增中英双语「第三方商标非官方关联声明（Nominative Fair Use）」； 在跨平台独立桌面打包规格（packaging/LUTFILMS.spec 与 macOS .dmg 镜像）中默认随包附带 LICENSE 与 THIRD_PARTY_NOTICES.md。"
+}

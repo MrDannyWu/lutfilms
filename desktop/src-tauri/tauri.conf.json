@@ -1,0 +1,50 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "LUTFILMS",
+  "version": "2.4.0",
+  "identifier": "com.lutfilms.opticalbench",
+  "build": {
+    "frontendDist": "../../backend/static"
+  },
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "title": "LUTFILMS · 潜影台",
+        "width": 1560,
+        "height": 960,
+        "minWidth": 1080,
+        "minHeight": 700,
+        "resizable": true,
+        "center": true,
+        "backgroundColor": "#0B0A09"
+      }
+    ],
+    "security": {
+      "csp": null
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": "all",
+    "externalBin": [
+      "binaries/lutfilms-engine"
+    ],
+    "icon": [
+      "../icons/32x32.png",
+      "../icons/128x128.png",
+      "../icons/128x128@2x.png",
+      "../icons/icon.png",
+      "../icons/lutfilms.ico"
+    ],
+    "windows": {
+      "webviewInstallMode": {
+        "type": "downloadBootstrapper"
+      }
+    },
+    "macOS": {
+      "minimumSystemVersion": "12.0"
+    }
+  }
+}
+

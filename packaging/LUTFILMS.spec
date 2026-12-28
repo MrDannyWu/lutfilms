@@ -1,0 +1,215 @@
+# -*- mode: python ; coding: utf-8 -*-
+"""PyInstaller standalone desktop packaging specification for LUTFILMS · 潜影台 v2.1.
+
+Usage (from repository root):
+  backend\.venv\Scripts\python.exe -m PyInstaller --noconfirm --clean packaging\LUTFILMS.spec
+"""
+
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+from PyInstaller.utils.hooks import collect_data_files, collect_dynamic_libs
+
+SPEC_DIR = Path(SPECPATH).resolve()
+REPO_ROOT = SPEC_DIR.parent
+BACKEND_DIR = REPO_ROOT / "backend"
+STATIC_DIR = BACKEND_DIR / "static"
+ICONS_DIR = REPO_ROOT / "desktop" / "icons"
+VERSION_FILE = REPO_ROOT / "VERSION"
+CHANGELOG_FILE = REPO_ROOT / "CHANGELOG.md"
+LICENSE_FILE = REPO_ROOT / "LICENSE"
+THIRD_PARTY_NOTICES_FILE = REPO_ROOT / "THIRD_PARTY_NOTICES.md"
+ICON_ICO = ICONS_DIR / "lutfilms.ico"
+ICON_ICNS = ICONS_DIR / "lutfilms.icns"
+
+app_version = VERSION_FILE.read_text(encoding="utf-8").strip() if VERSION_FILE.is_file() else "2.6.0"
+
+datas = [
+    (str(VERSION_FILE), "."),
+    (str(STATIC_DIR), "static"),
+    (str(ICONS_DIR), "icons"),
+]
+if CHANGELOG_FILE.is_file():
+    datas.append((str(CHANGELOG_FILE), "."))
+if LICENSE_FILE.is_file():
+    datas.append((str(LICENSE_FILE), "."))
+if THIRD_PARTY_NOTICES_FILE.is_file():
+    datas.append((str(THIRD_PARTY_NOTICES_FILE), "."))
+
+for gui_pkg in ("webview", "pythonnet", "clr_loader"):
+    try:
+        datas += collect_data_files(gui_pkg)
+    except Exception:
+        pass
+
+binaries = []
+for bin_pkg in ("rawpy", "webview", "pythonnet", "clr_loader"):
+    try:
+        binaries += collect_dynamic_libs(bin_pkg)
+    except Exception:
+        pass
+
+hiddenimports = [
+    "uvicorn.logging",
+    "uvicorn.loops",
+    "uvicorn.loops.auto",
+    "uvicorn.protocols",
+    "uvicorn.protocols.http",
+    "uvicorn.protocols.http.auto",
+    "uvicorn.protocols.http.h11_impl",
+    "uvicorn.protocols.websockets",
+    "uvicorn.protocols.websockets.auto",
+    "uvicorn.lifespan",
+    "uvicorn.lifespan.on",
+    "multipart",
+    "python_multipart",
+    "piexif",
+    "exifread",
+    "rawpy",
+    "numpy._pytesttester",
+    "PIL._tkinter_finder",
+    "webview",
+    "bottle",
+    "proxy_tools",
+    "cffi",
+    "_cffi_backend",
+    "clr",
+    "pythonnet",
+    "clr_loader",
+]
+
+if sys.platform == "win32":
+    hiddenimports += [
+        "webview.platforms.winforms",
+        "webview.platforms.edgechromium",
+    ]
+elif sys.platform == "darwin":
+    hiddenimports += [
+        "webview.platforms.cocoa",
+    ]
+else:
+    hiddenimports += [
+        "webview.platforms.gtk",
+    ]
+
+# Strictly exclude heavy unrelated packages that may exist in developer system site-packages
+excludes = [
+    "scipy",
+    "torch",
+    "torchvision",
+    "torchaudio",
+    "tensorflow",
+    "keras",
+    "matplotlib",
+    "pandas",
+    "PySide6",
+    "shiboken6",
+    "PyQt5",
+    "PyQt6",
+    "wx",
+    "tkinter",
+    "_tkinter",
+    "cv2",
+    "IPython",
+    "jupyter",
+    "notebook",
+    "pytest",
+    "Django",
+    "django",
+    "vnpy",
+    "xgboost",
+    "sklearn",
+    "scikit-learn",
+    "sympy",
+    "sqlalchemy",
+    "SQLAlchemy",
+    "selenium",
+    "pyppeteer",
+    "botocore",
+    "aiobotocore",
+    "zmq",
+    "pyzmq",
+    "altair",
+    "plotly",
+    "seaborn",
+    "pygame",
+    "cryptography",
+    "bcrypt",
+    "paramiko",
+    "nacl",
+    "traitlets",
+    "matplotlib_inline",
+    "jedi",
+    "parso",
+    "win32com",
+    "pythoncom",
+]
+
+a = Analysis(
+    [str(BACKEND_DIR / "desktop_app.py")],
+    pathex=[str(BACKEND_DIR)],
+    binaries=binaries,
+    datas=datas,
+    hiddenimports=hiddenimports,
+    hookspath=[str(SPEC_DIR / "pyi_hooks")],
+    hooksconfig={},
+    runtime_hooks=[],
+    excludes=excludes,
+    win_no_prefer_redirects=False,
+    win_private_assemblies=False,
+    cipher=None,
+    noarchive=False,
+)
+
+pyz = PYZ(a.pure, a.zipped_data, cipher=None)
+
+exe_icon = str(ICON_ICO) if sys.platform == "win32" and ICON_ICO.is_file() else (
+    str(ICON_ICNS) if sys.platform == "darwin" and ICON_ICNS.is_file() else None
+)
+
+exe = EXE(
+    pyz,
+    a.scripts,
+    [],
+    exclude_binaries=True,
+    name="LUTFILMS",
+    debug=False,
+    bootloader_ignore_signals=False,
+    strip=False,
+    upx=False,
+    console=False,
+    disable_windowed_traceback=False,
+    argv_emulation=False,
+    target_arch=None,
+    codesign_identity=None,
+    entitlements_file=None,
+    icon=exe_icon,
+)
+
+coll = COLLECT(
+    exe,
+    a.binaries,
+    a.zipfiles,
+    a.datas,
+    strip=False,
+    upx=False,
+    upx_exclude=[],
+    name="LUTFILMS",
+)
+
+if sys.platform == "darwin":
+    app = BUNDLE(
+        coll,
+        name="LUTFILMS.app",
+        icon=exe_icon,
+        bundle_identifier="com.lutfilms.opticalbench",
+        info_plist={
+            "CFBundleDisplayName": "LUTFILMS · 潜影台",
+            "CFBundleShortVersionString": app_version,
+            "CFBundleVersion": app_version,
+            "NSHighResolutionCapable": True,
+            "LSMinimumSystemVersion": "12.0",
+        },
+    )
+

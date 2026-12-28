@@ -1,0 +1,1761 @@
+/* ==========================================================================
+   LUTFILMS · 潜影台 Official Exhibition Monograph Stylesheet (www.lutfilms.com)
+   Typography: Bundled Xiaomi MiSans VF Variable Font (smooth organic terminals,
+               native tabular figures "tnum" for optical scales & readouts).
+   Four Studio Materialities: Titanium · Museum Linen · Darkroom Safelight · 24K Obsidian
+   ========================================================================== */
+
+:root,
+:root[data-theme="titanium"] {
+  color-scheme: dark;
+  --font-sans: "MiSans VF", "MiSans", "HarmonyOS Sans SC", "Alibaba PuHuiTi 3.0", "PingFang SC", "Microsoft YaHei UI", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-tech: "MiSans VF", "MiSans", "HarmonyOS Sans SC", "PingFang SC", sans-serif;
+  --font-code: "MiSans VF", "Cascadia Code", "JetBrains Mono", sans-serif;
+
+  --bg-page: #0f1115;
+  --bg-surface: #161920;
+  --bg-elevated: #1d222b;
+  --bg-well: #0b0d10;
+  --bg-glass: rgba(18, 21, 27, 0.85);
+
+  --line-hair: rgba(230, 236, 246, 0.082);
+  --line-med: rgba(230, 236, 246, 0.155);
+  --line-strong: rgba(230, 236, 246, 0.28);
+
+  --ink-1: #e8ecf2;
+  --ink-2: #a0aab8;
+  --ink-3: #6a7484;
+
+  --accent: #d84a38;
+  --accent-hover: #eb5b49;
+  --accent-soft: rgba(216, 74, 56, 0.15);
+  --accent-glow: rgba(216, 74, 56, 0.30);
+  --brass: #d4a964;
+  --shadow-stage: 0 32px 84px rgba(0, 0, 0, 0.54);
+  --shadow-card: 0 20px 54px rgba(0, 0, 0, 0.40);
+}
+
+:root[data-theme="linen"] {
+  color-scheme: light;
+  --bg-page: #ebe5d9;
+  --bg-surface: #f4efe5;
+  --bg-elevated: #fbf8f2;
+  --bg-well: #e1dacb;
+  --bg-glass: rgba(244, 239, 229, 0.89);
+
+  --line-hair: rgba(34, 29, 23, 0.09);
+  --line-med: rgba(34, 29, 23, 0.175);
+  --line-strong: rgba(34, 29, 23, 0.32);
+
+  --ink-1: #1e1c19;
+  --ink-2: #565047;
+  --ink-3: #837b6e;
+
+  --accent: #a83b2d;
+  --accent-hover: #8e2f23;
+  --accent-soft: rgba(168, 59, 45, 0.11);
+  --accent-glow: rgba(168, 59, 45, 0.22);
+  --brass: #8b6222;
+  --shadow-stage: 0 28px 72px rgba(42, 34, 22, 0.13);
+  --shadow-card: 0 18px 46px rgba(42, 34, 22, 0.085);
+}
+
+:root[data-theme="safelight"] {
+  color-scheme: dark;
+  --bg-page: #080405;
+  --bg-surface: #11080a;
+  --bg-elevated: #190c0e;
+  --bg-well: #050203;
+  --bg-glass: rgba(16, 7, 9, 0.88);
+
+  --line-hair: rgba(255, 86, 68, 0.12);
+  --line-med: rgba(255, 86, 68, 0.23);
+  --line-strong: rgba(255, 98, 80, 0.40);
+
+  --ink-1: #f5d3cc;
+  --ink-2: #c6857b;
+  --ink-3: #874e46;
+
+  --accent: #ea392b;
+  --accent-hover: #ff4c3d;
+  --accent-soft: rgba(234, 57, 43, 0.18);
+  --accent-glow: rgba(234, 57, 43, 0.40);
+  --brass: #e06b48;
+  --shadow-stage: 0 34px 90px rgba(0, 0, 0, 0.78);
+  --shadow-card: 0 20px 56px rgba(0, 0, 0, 0.64);
+}
+
+:root[data-theme="obsidian"] {
+  color-scheme: dark;
+  --bg-page: #0d0c0a;
+  --bg-surface: #151310;
+  --bg-elevated: #1e1b16;
+  --bg-well: #080706;
+  --bg-glass: rgba(20, 18, 15, 0.86);
+
+  --line-hair: rgba(234, 206, 154, 0.09);
+  --line-med: rgba(234, 206, 154, 0.175);
+  --line-strong: rgba(234, 206, 154, 0.32);
+
+  --ink-1: #f1ebe1;
+  --ink-2: #b4a996;
+  --ink-3: #786f60;
+
+  --accent: #cfa156;
+  --accent-hover: #dfb368;
+  --accent-soft: rgba(207, 161, 86, 0.16);
+  --accent-glow: rgba(207, 161, 86, 0.32);
+  --brass: #e0b76f;
+  --shadow-stage: 0 32px 84px rgba(0, 0, 0, 0.65);
+  --shadow-card: 0 20px 54px rgba(0, 0, 0, 0.48);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--bg-page);
+  color: var(--ink-1);
+  font-family: var(--font-sans);
+  font-weight: 410;
+  font-size: 15px;
+  line-height: 1.68;
+  letter-spacing: 0.015em;
+  text-rendering: geometricPrecision;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-synthesis: none;
+  transition: background 0.32s ease, color 0.32s ease;
+  overflow-x: hidden;
+}
+
+/* Smooth organic variable-weight display voice (replaces spiky Windows SimSun serif) */
+.lf-serif {
+  font-family: var(--font-sans);
+  font-weight: 525;
+  letter-spacing: 0.02em;
+}
+
+code,
+pre {
+  font-family: var(--font-code);
+  font-weight: 410;
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+}
+
+.lf-mono {
+  font-family: var(--font-tech);
+  font-weight: 460;
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+  letter-spacing: 0.04em;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+/* Subtle silver-halide organic grain veil */
+.lf-grain {
+  position: fixed;
+  inset: 0;
+  z-index: 998;
+  pointer-events: none;
+  opacity: 0.022;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 160 160' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.84' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23g)'/%3E%3C/svg%3E");
+}
+
+/* Custom Darkroom Optical Tooltip */
+[data-tip] {
+  position: relative;
+}
+
+[data-tip]::after {
+  content: attr(data-tip);
+  position: absolute;
+  bottom: calc(100% + 7px);
+  left: 50%;
+  transform: translateX(-50%) translateY(3px);
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: rgba(14, 16, 21, 0.94);
+  border: 1px solid var(--line-med);
+  color: #eef1f6;
+  font-family: var(--font-sans);
+  font-size: 11.2px;
+  font-weight: 440;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.14s ease, transform 0.14s ease;
+  z-index: 120;
+}
+
+[data-tip]:hover::after {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* ==================== FLOATING THREE-ISLAND ATELIER HEADER ==================== */
+.lf-header {
+  position: sticky;
+  top: 0;
+  z-index: 95;
+  padding: 12px 22px;
+  background: linear-gradient(180deg, var(--bg-page) 15%, transparent 100%);
+}
+
+.lf-header-inner {
+  max-width: 1360px;
+  margin: 0 auto;
+  min-height: 52px;
+  padding: 6px 16px;
+  border-radius: 12px;
+  background: var(--bg-glass);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid var(--line-med);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18);
+}
+
+.lf-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.lf-vermilion-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.lf-brand-en {
+  font-weight: 570;
+  font-size: 13.5px;
+  letter-spacing: 0.2em;
+}
+
+.lf-brand-sep {
+  color: var(--ink-3);
+}
+
+.lf-brand-cn {
+  font-size: 13px;
+  font-weight: 460;
+  color: var(--ink-2);
+  letter-spacing: 0.08em;
+}
+
+.lf-ver-tag {
+  font-family: var(--font-tech);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+  font-size: 11px;
+  font-weight: 500;
+  padding: 1px 8px;
+  border-radius: 99px;
+  border: 1px solid var(--line-med);
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.lf-nav {
+  display: flex;
+  align-items: center;
+  flex: 0 1 auto;
+  min-width: 0;
+  gap: clamp(12px, 1.4vw, 22px);
+  font-size: 13px;
+  font-weight: 430;
+  color: var(--ink-2);
+}
+
+.lf-nav a {
+  position: relative;
+  white-space: nowrap;
+  padding: 4px 0;
+  transition: color 0.16s;
+}
+
+.lf-nav a:hover {
+  color: var(--ink-1);
+}
+
+.lf-nav a::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1.5px;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.2s ease;
+}
+
+.lf-nav a:hover::after {
+  transform: scaleX(1);
+}
+
+.lf-header-actions {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  gap: 8px;
+}
+
+/* Never let single-line controls break into two rows (English labels are wider) */
+.lf-theme-chip,
+.lf-lang-toggle,
+.lf-ghost-link,
+.lf-cta-mini,
+.lf-pill,
+.lf-btn-main,
+.lf-btn small,
+.lf-rc-btn,
+.lf-mini-action,
+.lf-ctrl-label,
+.lf-vernier-val,
+.lf-ver-tag,
+#stageTechReadout {
+  white-space: nowrap;
+}
+
+/* 4-Theme Swatch Selector Strip */
+.lf-theme-bar {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 3px;
+  border-radius: 99px;
+  background: var(--bg-well);
+  border: 1px solid var(--line-med);
+}
+
+.lf-theme-chip {
+  height: 24px;
+  padding: 0 9px;
+  border-radius: 99px;
+  border: none;
+  background: transparent;
+  color: var(--ink-2);
+  font-size: 11.5px;
+  font-weight: 440;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.lf-theme-chip:hover {
+  color: var(--ink-1);
+}
+
+.lf-theme-chip.is-active {
+  background: var(--bg-elevated);
+  color: var(--ink-1);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.22);
+  font-weight: 520;
+}
+
+.lf-theme-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+/* Bilingual Toggle Pill */
+.lf-lang-toggle {
+  height: 30px;
+  min-width: 44px;
+  padding: 0 11px;
+  border-radius: 8px;
+  border: 1px solid var(--line-med);
+  background: var(--bg-surface);
+  font-family: var(--font-tech);
+  font-size: 11.5px;
+  font-weight: 510;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: border-color 0.16s, background 0.16s;
+}
+
+.lf-lang-toggle:hover {
+  border-color: var(--accent);
+}
+
+.lf-ghost-link {
+  font-size: 12.5px;
+  font-weight: 440;
+  color: var(--ink-2);
+  padding: 0 6px;
+}
+
+.lf-ghost-link:hover {
+  color: var(--ink-1);
+}
+
+.lf-cta-mini {
+  height: 30px;
+  padding: 0 13px;
+  border-radius: 8px;
+  background: var(--accent);
+  color: #ffffff;
+  font-size: 12.5px;
+  font-weight: 510;
+  display: inline-flex;
+  align-items: center;
+  transition: background 0.16s;
+}
+
+:root[data-theme="obsidian"] .lf-cta-mini,
+:root[data-theme="obsidian"] .lf-btn-vermilion,
+:root[data-theme="obsidian"] .lf-pill.is-active {
+  color: #14110b;
+}
+
+.lf-cta-mini:hover {
+  background: var(--accent-hover);
+}
+
+/* ==================== ARCHITECTURAL MONOGRAPH GRID & HERO ==================== */
+.lf-grid-frame {
+  max-width: 1360px;
+  margin: 0 auto;
+  padding: 0 28px;
+}
+
+.lf-hero {
+  padding: 36px 0 68px;
+  border-bottom: 1px solid var(--line-hair);
+  position: relative;
+}
+
+.lf-hero-grid {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1.18fr) minmax(340px, 0.88fr);
+  gap: 32px;
+  align-items: stretch;
+}
+
+/* 35mm film-edge rail: vertical edge-print captions like a real negative */
+.lf-hero-rail {
+  border-right: 1px solid var(--line-hair);
+  padding-right: 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  overflow: hidden;
+  font-family: var(--font-tech);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+  font-size: 10.5px;
+  font-weight: 450;
+  letter-spacing: 0.09em;
+  color: var(--ink-3);
+}
+
+.lf-hero-rail > span {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  white-space: nowrap;
+}
+
+.lf-sprocket-col {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 14px 0;
+  opacity: 0.42;
+}
+
+.lf-sprocket-col i {
+  width: 16px;
+  height: 11px;
+  border-radius: 2.5px;
+  border: 1px solid var(--line-strong);
+  background: var(--bg-well);
+  display: block;
+}
+
+.lf-kicker {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  font-family: var(--font-tech);
+  font-variant-numeric: tabular-nums;
+  font-size: 11px;
+  font-weight: 470;
+  letter-spacing: 0.09em;
+  color: var(--ink-3);
+  margin-bottom: 18px;
+}
+
+.lf-kicker-code {
+  color: var(--accent);
+  font-weight: 540;
+}
+
+.lf-kicker-line {
+  width: 36px;
+  height: 1px;
+  background: var(--line-strong);
+}
+
+.lf-hero-title {
+  font-size: clamp(30px, 3.5vw, 48px);
+  line-height: 1.28;
+  font-weight: 535;
+  letter-spacing: 0.02em;
+}
+
+/* Zero synthetic oblique shear on Chinese characters */
+.lf-hero-title em {
+  font-style: normal;
+  font-weight: 575;
+  color: var(--accent);
+  padding: 0 3px;
+  border-bottom: 2px solid var(--accent-soft);
+}
+
+.lf-epigraph {
+  margin-top: 22px;
+  padding: 10px 0 10px 18px;
+  border-left: 2px solid var(--accent);
+  font-size: 15px;
+  font-weight: 375;
+  line-height: 1.86;
+  letter-spacing: 0.022em;
+  color: var(--ink-2);
+  max-width: 680px;
+}
+
+.lf-hero-cta-row {
+  margin-top: 28px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.lf-btn {
+  padding: 11px 19px;
+  border-radius: 9px;
+  border: 1px solid var(--line-med);
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  cursor: pointer;
+  transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease, box-shadow 0.16s ease;
+}
+
+.lf-btn:hover {
+  transform: translateY(-1.5px);
+}
+
+.lf-btn-main {
+  font-size: 13.8px;
+  font-weight: 530;
+}
+
+.lf-btn small {
+  font-size: 11.2px;
+  font-weight: 400;
+  opacity: 0.84;
+}
+
+.lf-btn-vermilion {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #ffffff;
+  box-shadow: 0 10px 28px var(--accent-soft);
+}
+
+.lf-btn-vermilion:hover {
+  background: var(--accent-hover);
+}
+
+.lf-btn-surface {
+  background: var(--bg-surface);
+  color: var(--ink-1);
+}
+
+.lf-btn-surface:hover {
+  border-color: var(--line-strong);
+  background: var(--bg-elevated);
+}
+
+.lf-btn-block {
+  width: 100%;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 18px;
+}
+
+.lf-inline-explore {
+  margin-left: 6px;
+  font-size: 13px;
+  font-weight: 430;
+  color: var(--ink-2);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-bottom: 1px dashed var(--line-strong);
+  padding-bottom: 3px;
+}
+
+.lf-inline-explore:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+/* OS First-Launch Trust & SHA-256 Drawer */
+.lf-trust-drawer {
+  margin-top: 16px;
+  border-radius: 9px;
+  border: 1px solid var(--line-hair);
+  background: var(--bg-surface);
+  max-width: 660px;
+  font-size: 12.4px;
+}
+
+.lf-trust-drawer summary {
+  padding: 8px 14px;
+  cursor: pointer;
+  color: var(--ink-2);
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 450;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  list-style: none;
+}
+
+.lf-trust-drawer summary::-webkit-details-marker {
+  display: none;
+}
+
+.lf-trust-drawer summary::after {
+  content: "+";
+  color: var(--accent);
+  font-weight: 560;
+}
+
+.lf-trust-drawer[open] summary::after {
+  content: "−";
+}
+
+.lf-trust-content {
+  padding: 10px 14px 12px;
+  border-top: 1px solid var(--line-hair);
+  color: var(--ink-2);
+  line-height: 1.68;
+}
+
+.lf-sha-bar {
+  margin-top: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 10px;
+  border-radius: 6px;
+  background: var(--bg-well);
+  border: 1px solid var(--line-hair);
+  font-family: var(--font-tech);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+  font-size: 11.2px;
+}
+
+.lf-sha-code {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--ink-2);
+}
+
+.lf-Telemetry-ledger {
+  margin-top: 30px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line-hair);
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.lf-Telemetry-ledger dt {
+  font-size: 11.8px;
+  font-weight: 420;
+  color: var(--ink-3);
+}
+
+.lf-Telemetry-ledger dd {
+  margin-top: 3px;
+  font-size: 22px;
+  font-weight: 550;
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+}
+
+.lf-Telemetry-ledger small {
+  display: block;
+  font-size: 11.4px;
+  font-weight: 400;
+  color: var(--ink-2);
+  margin-top: 1px;
+}
+
+/* Interactive Hero Right-Column Dichroic Prism Lightbox */
+.lf-hero-optics-card {
+  border-radius: 14px;
+  background: var(--bg-well);
+  border: 1px solid var(--line-med);
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 14px;
+  position: relative;
+  overflow: hidden;
+}
+
+.lf-optics-head,
+.lf-optics-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-family: var(--font-tech);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+  font-size: 10.8px;
+  font-weight: 450;
+  letter-spacing: 0.05em;
+  color: var(--ink-3);
+  z-index: 2;
+}
+
+.lf-optics-readout {
+  color: var(--accent);
+  font-weight: 530;
+}
+
+.lf-optics-head > span:last-child,
+.lf-optics-foot > span:last-child {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+#heroOpticsCanvas {
+  width: 100%;
+  height: 360px;
+  display: block;
+  cursor: crosshair;
+}
+
+/* ==================== SECTION HEADERS ==================== */
+.lf-section {
+  padding: 78px 0;
+  border-bottom: 1px solid var(--line-hair);
+}
+
+.lf-sec-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 28px;
+  margin-bottom: 28px;
+  flex-wrap: wrap;
+}
+
+.lf-sec-index {
+  display: block;
+  font-family: var(--font-tech);
+  font-variant-numeric: tabular-nums;
+  font-size: 11.2px;
+  font-weight: 510;
+  letter-spacing: 0.11em;
+  color: var(--accent);
+  margin-bottom: 8px;
+}
+
+.lf-sec-title {
+  font-size: clamp(23px, 2.6vw, 34px);
+  line-height: 1.3;
+  font-weight: 530;
+}
+
+.lf-sec-sub {
+  max-width: 560px;
+  font-size: 13.8px;
+  font-weight: 410;
+  line-height: 1.74;
+  color: var(--ink-2);
+}
+
+.lf-sec-sub strong {
+  color: var(--ink-1);
+  font-weight: 510;
+}
+
+/* ==================== SECTION 01: WEBGL2 IN-SITU DARKROOM STAGE ==================== */
+.lf-stage-shell {
+  border-radius: 15px;
+  background: var(--bg-surface);
+  border: 1px solid var(--line-med);
+  box-shadow: var(--shadow-stage);
+  overflow: hidden;
+}
+
+.lf-stage-topbar {
+  padding: 11px 16px;
+  border-bottom: 1px solid var(--line-hair);
+  background: var(--bg-well);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.lf-stage-subbar {
+  padding: 9px 16px;
+  border-bottom: 1px solid var(--line-hair);
+  background: var(--bg-surface);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.lf-pill-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.lf-ctrl-label {
+  font-family: var(--font-tech);
+  font-size: 11px;
+  font-weight: 460;
+  letter-spacing: 0.06em;
+  color: var(--ink-3);
+  margin-right: 4px;
+}
+
+.lf-pill {
+  height: 28px;
+  padding: 0 11px;
+  border-radius: 99px;
+  border: 1px solid var(--line-med);
+  background: var(--bg-surface);
+  color: var(--ink-2);
+  font-size: 12px;
+  font-weight: 430;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.lf-pill:hover {
+  color: var(--ink-1);
+  border-color: var(--line-strong);
+}
+
+.lf-pill.is-active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #ffffff;
+  font-weight: 515;
+}
+
+.lf-upload-pill {
+  border-style: dashed;
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.lf-hold-btn {
+  border-color: var(--line-strong);
+  font-family: var(--font-tech);
+  font-size: 11.5px;
+  font-weight: 460;
+}
+
+.lf-hold-btn:active,
+.lf-hold-btn.is-holding {
+  background: var(--ink-1);
+  color: var(--bg-page);
+}
+
+.lf-compare-viewport {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  max-height: 680px;
+  background: #090a0d;
+  overflow: hidden;
+  user-select: none;
+  touch-action: none;
+  cursor: ew-resize;
+}
+
+.lf-compare-viewport[data-mode="strip"] {
+  cursor: pointer;
+}
+
+.lf-compare-viewport[data-mode="loupe"] {
+  cursor: none;
+}
+
+#compareCanvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.lf-badge-side {
+  position: absolute;
+  top: 16px;
+  padding: 7px 12px;
+  border-radius: 8px;
+  background: rgba(11, 13, 17, 0.78);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  color: #eef1f6;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  pointer-events: none;
+  z-index: 5;
+}
+
+.lf-badge-side span {
+  font-family: var(--font-tech);
+  font-variant-numeric: tabular-nums;
+  font-size: 11px;
+  font-weight: 530;
+  letter-spacing: 0.06em;
+}
+
+.lf-badge-side small {
+  font-size: 10.8px;
+  font-weight: 400;
+  color: rgba(235, 239, 246, 0.76);
+}
+
+.lf-badge-before {
+  left: 16px;
+}
+
+.lf-badge-after {
+  right: 16px;
+  text-align: right;
+  border-color: var(--accent);
+}
+
+.lf-mode-banner {
+  position: absolute;
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 6px 15px;
+  border-radius: 99px;
+  background: rgba(11, 13, 17, 0.85);
+  backdrop-filter: blur(10px);
+  border: 1px solid var(--accent);
+  color: #eef1f6;
+  font-size: 12px;
+  font-weight: 440;
+  letter-spacing: 0.02em;
+  pointer-events: none;
+  z-index: 6;
+  max-width: calc(100% - 32px);
+  text-align: center;
+  line-height: 1.45;
+}
+
+.lf-split-line {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--accent);
+  box-shadow: 0 0 18px rgba(0, 0, 0, 0.75);
+  pointer-events: none;
+  z-index: 4;
+}
+
+.lf-split-knob {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: rgba(14, 16, 20, 0.92);
+  border: 2px solid var(--accent);
+  box-shadow: 0 8px 26px rgba(0, 0, 0, 0.65), 0 0 0 4px var(--accent-soft);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  font-size: 14px;
+  pointer-events: auto;
+  cursor: ew-resize;
+}
+
+.lf-split-knob i {
+  width: 2px;
+  height: 15px;
+  background: var(--accent);
+  display: block;
+}
+
+/* Bottom Emulsion Deck + 3 Vernier Drums + Live RGB Parade Scope */
+.lf-stage-deck {
+  padding: 14px 16px;
+  border-top: 1px solid var(--line-hair);
+  background: var(--bg-surface);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.lf-stock-strip {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.lf-stock-btn {
+  padding: 9px 10px;
+  border-radius: 9px;
+  border: 1px solid var(--line-hair);
+  background: var(--bg-elevated);
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.lf-stock-btn:hover {
+  border-color: var(--line-strong);
+  transform: translateY(-1px);
+}
+
+.lf-stock-btn.is-active {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent-soft);
+}
+
+.lf-stock-code {
+  font-family: var(--font-tech);
+  font-variant-numeric: tabular-nums;
+  font-size: 10.5px;
+  font-weight: 450;
+  letter-spacing: 0.03em;
+  color: var(--ink-3);
+}
+
+.lf-stock-btn.is-active .lf-stock-code {
+  color: var(--accent);
+  font-weight: 540;
+}
+
+.lf-stock-btn strong {
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.lf-swatch-bar {
+  margin-top: 4px;
+  height: 3.5px;
+  border-radius: 2px;
+  overflow: hidden;
+  display: flex;
+}
+
+.lf-swatch-bar b {
+  flex: 1;
+}
+
+.lf-instrument-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) 250px;
+  gap: 10px;
+  align-items: stretch;
+}
+
+.lf-vernier-box,
+.lf-scope-box {
+  padding: 8px 11px;
+  border-radius: 9px;
+  background: var(--bg-well);
+  border: 1px solid var(--line-med);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.lf-vernier-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11.2px;
+  font-weight: 440;
+  color: var(--ink-2);
+  margin-bottom: 5px;
+}
+
+.lf-vernier-val {
+  background: transparent;
+  border: none;
+  font-family: var(--font-tech);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+  font-size: 11.5px;
+  font-weight: 530;
+  color: var(--accent);
+  cursor: pointer;
+}
+
+.lf-vernier-drum {
+  height: 32px;
+  border-radius: 6px;
+  border: 1px solid var(--line-hair);
+  background: var(--bg-page);
+  overflow: hidden;
+  cursor: ew-resize;
+  touch-action: none;
+}
+
+.lf-vernier-drum canvas,
+#miniScopeCanvas {
+  width: 100%;
+  height: 32px;
+  display: block;
+}
+
+/* ==================== SECTION 02: LATENT RECIPE GALLERY ==================== */
+.lf-recipe-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px;
+}
+
+.lf-recipe-card {
+  border-radius: 13px;
+  background: var(--bg-surface);
+  border: 1px solid var(--line-med);
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.22s ease, border-color 0.22s ease;
+}
+
+.lf-recipe-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--accent);
+}
+
+.lf-rc-thumb-wrap {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  background: #0b0c0f;
+  overflow: hidden;
+}
+
+.lf-rc-thumb-wrap canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.lf-rc-code-pill {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  padding: 3px 9px;
+  border-radius: 99px;
+  background: rgba(11, 13, 17, 0.82);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #eef1f6;
+  font-family: var(--font-tech);
+  font-variant-numeric: tabular-nums;
+  font-size: 10.5px;
+  font-weight: 510;
+  letter-spacing: 0.05em;
+}
+
+.lf-rc-palette {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  height: 6px;
+}
+
+.lf-rc-body {
+  padding: 16px 18px 18px;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.lf-rc-title {
+  font-size: 16.5px;
+  font-weight: 530;
+  line-height: 1.35;
+}
+
+.lf-rc-formula {
+  margin-top: 4px;
+  font-family: var(--font-tech);
+  font-size: 11.4px;
+  font-weight: 470;
+  letter-spacing: 0.02em;
+  color: var(--accent);
+}
+
+.lf-rc-note {
+  margin-top: 9px;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.66;
+  color: var(--ink-2);
+  flex: 1;
+}
+
+.lf-rc-actions {
+  margin-top: 15px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line-hair);
+  display: grid;
+  grid-template-columns: 1fr 1.25fr;
+  gap: 8px;
+}
+
+.lf-rc-btn {
+  height: 33px;
+  padding: 0 10px;
+  border-radius: 7px;
+  border: 1px solid var(--line-med);
+  background: var(--bg-elevated);
+  font-size: 12px;
+  font-weight: 480;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s ease;
+}
+
+.lf-rc-btn:hover {
+  border-color: var(--line-strong);
+}
+
+.lf-rc-btn-primary {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.lf-rc-btn-primary:hover {
+  background: var(--accent);
+  color: #ffffff;
+}
+
+:root[data-theme="obsidian"] .lf-rc-btn-primary:hover {
+  color: #14110b;
+}
+
+/* ==================== SECTION 03: TWO-COL SPECTRAL & DECODER ==================== */
+.lf-two-col {
+  display: grid;
+  grid-template-columns: 1.06fr 0.94fr;
+  gap: 40px;
+  align-items: center;
+}
+
+.lf-body-text {
+  margin-top: 14px;
+  color: var(--ink-2);
+  font-size: 14.5px;
+  font-weight: 405;
+  line-height: 1.78;
+}
+
+.lf-body-text strong {
+  color: var(--ink-1);
+  font-weight: 510;
+}
+
+.lf-spec-list {
+  list-style: none;
+  margin-top: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.lf-spec-list li {
+  padding-left: 15px;
+  border-left: 2px solid var(--accent);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.lf-spec-list strong {
+  font-size: 13.8px;
+  font-weight: 520;
+}
+
+.lf-spec-list span {
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--ink-2);
+}
+
+.lf-process-pills {
+  margin-top: 22px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.lf-spectrometer-card,
+.lf-decoder-dropzone {
+  border-radius: 14px;
+  background: var(--bg-surface);
+  border: 1px solid var(--line-med);
+  padding: 18px;
+  box-shadow: var(--shadow-card);
+}
+
+.lf-spectro-top,
+.lf-decoder-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-family: var(--font-tech);
+  font-variant-numeric: tabular-nums;
+  font-size: 11px;
+  font-weight: 460;
+  letter-spacing: 0.04em;
+  color: var(--ink-3);
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line-hair);
+}
+
+#spectrumCanvas {
+  width: 100%;
+  height: auto;
+  display: block;
+  margin: 12px 0;
+}
+
+.lf-spectro-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  font-size: 11.8px;
+  color: var(--ink-2);
+  padding-top: 8px;
+  border-top: 1px solid var(--line-hair);
+}
+
+.lf-spectro-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.lf-spectro-legend i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+/* ==================== SECTION 04: INTERACTIVE INSTRUMENT ANATOMY ==================== */
+.lf-anatomy-shell {
+  display: grid;
+  grid-template-columns: 1.05fr 0.95fr;
+  gap: 28px;
+  align-items: stretch;
+}
+
+.lf-anatomy-tabs {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.lf-anat-tab {
+  padding: 16px 18px;
+  border-radius: 11px;
+  border: 1px solid var(--line-hair);
+  background: var(--bg-surface);
+  text-align: left;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.lf-anat-tab:hover {
+  border-color: var(--line-strong);
+}
+
+.lf-anat-tab.is-active {
+  background: var(--bg-elevated);
+  border-color: var(--accent);
+  box-shadow: var(--shadow-card);
+}
+
+.lf-anat-tab h3 {
+  font-size: 14.8px;
+  font-weight: 520;
+  color: var(--ink-1);
+}
+
+.lf-anat-tab.is-active h3 {
+  color: var(--accent);
+}
+
+.lf-anat-tab p {
+  margin-top: 7px;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.68;
+  color: var(--ink-2);
+  display: none;
+}
+
+.lf-anat-tab.is-active p {
+  display: block;
+}
+
+.lf-anatomy-stage {
+  border-radius: 14px;
+  background: var(--bg-well);
+  border: 1px solid var(--line-med);
+  box-shadow: var(--shadow-card);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+#anatomyCanvas {
+  width: 100%;
+  height: 350px;
+  display: block;
+}
+
+/* ==================== SECTION 05: PNG STEGANOGRAPHY INSPECTOR ==================== */
+.lf-decoder-dropzone.is-dragover {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.lf-mini-action {
+  padding: 5px 11px;
+  border-radius: 6px;
+  border: 1px solid var(--line-med);
+  background: var(--bg-elevated);
+  font-size: 11.5px;
+  font-weight: 460;
+  cursor: pointer;
+}
+
+.lf-mini-action:hover {
+  border-color: var(--accent);
+}
+
+.lf-decoder-output {
+  margin-top: 12px;
+  padding: 14px;
+  border-radius: 9px;
+  background: var(--bg-well);
+  border: 1px solid var(--line-hair);
+  color: var(--ink-1);
+  font-size: 12.2px;
+  line-height: 1.65;
+  max-height: 320px;
+  overflow: auto;
+  white-space: pre-wrap;
+}
+
+/* ==================== SECTION 06: EDITIONS & FOOTER ==================== */
+.lf-edition-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px;
+  align-items: stretch;
+}
+
+.lf-edition-card {
+  border-radius: 14px;
+  background: var(--bg-surface);
+  border: 1px solid var(--line-med);
+  padding: 26px 24px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.lf-edition-card.is-featured {
+  border-color: var(--accent);
+  background: linear-gradient(180deg, var(--accent-soft) 0%, var(--bg-surface) 34%);
+  box-shadow: var(--shadow-card);
+}
+
+.lf-ed-tag {
+  display: inline-block;
+  font-family: var(--font-tech);
+  font-size: 10.5px;
+  font-weight: 490;
+  letter-spacing: 0.08em;
+  padding: 3px 9px;
+  border-radius: 99px;
+  border: 1px solid var(--line-med);
+  color: var(--ink-2);
+  margin-bottom: 10px;
+}
+
+.lf-ed-tag.is-vermilion {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--accent-soft);
+  font-weight: 540;
+}
+
+.lf-ed-head h3 {
+  font-size: 19.5px;
+  font-weight: 535;
+}
+
+.lf-ed-price {
+  margin-top: 8px;
+  font-size: 23px;
+  font-weight: 550;
+  font-variant-numeric: tabular-nums;
+}
+
+.lf-ed-price span {
+  font-size: 12.5px;
+  font-weight: 410;
+  color: var(--ink-2);
+}
+
+.lf-ed-features {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: 13.3px;
+  font-weight: 405;
+  color: var(--ink-2);
+  flex: 1;
+}
+
+.lf-ed-features li {
+  padding-left: 16px;
+  position: relative;
+}
+
+.lf-ed-features li::before {
+  content: "·";
+  position: absolute;
+  left: 2px;
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.lf-footer {
+  padding: 44px 0 56px;
+  background: var(--bg-well);
+}
+
+.lf-footer-inner {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+
+.lf-footer-left p {
+  margin-top: 8px;
+  font-size: 13px;
+  font-weight: 410;
+  color: var(--ink-2);
+}
+
+.lf-footer-left a {
+  border-bottom: 1px dotted var(--line-strong);
+}
+
+.lf-mono-note {
+  font-family: var(--font-tech);
+  font-variant-numeric: tabular-nums;
+  font-size: 11.2px !important;
+  font-weight: 440;
+  color: var(--ink-3) !important;
+  letter-spacing: 0.04em;
+}
+
+.lf-trademark-note {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line-soft);
+  font-size: 11.5px;
+  line-height: 1.65;
+  color: var(--ink-3);
+}
+
+.lf-footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  font-size: 13px;
+  font-weight: 430;
+  color: var(--ink-2);
+}
+
+.lf-footer-links a:hover {
+  color: var(--accent);
+}
+
+/* Floating Darkroom Toast */
+.lf-toast {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 200;
+  padding: 11px 18px;
+  border-radius: 10px;
+  background: rgba(15, 17, 22, 0.94);
+  border: 1px solid var(--accent);
+  color: #eef1f6;
+  font-size: 12.8px;
+  font-weight: 440;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
+  transform: translateY(20px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.22s ease, transform 0.22s ease;
+  max-width: 440px;
+}
+
+.lf-toast.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ==================== RESPONSIVE BREAKPOINTS ==================== */
+@media (max-width: 1380px) {
+  .lf-theme-chip span {
+    display: none;
+  }
+  .lf-theme-chip {
+    padding: 0 8px;
+  }
+}
+
+@media (max-width: 1180px) {
+  .lf-nav {
+    display: none;
+  }
+}
+
+@media (max-width: 1140px) {
+  .lf-hero-grid {
+    grid-template-columns: 1fr;
+  }
+  .lf-hero-rail {
+    display: none;
+  }
+  .lf-stock-strip {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .lf-instrument-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .lf-recipe-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .lf-two-col,
+  .lf-anatomy-shell,
+  .lf-edition-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 760px) {
+  .lf-nav {
+    display: none;
+  }
+  .lf-theme-chip span {
+    display: none;
+  }
+  .lf-Telemetry-ledger,
+  .lf-stock-strip,
+  .lf-instrument-row,
+  .lf-recipe-grid {
+    grid-template-columns: 1fr;
+  }
+  .lf-grid-frame {
+    padding: 0 16px;
+  }
+}
