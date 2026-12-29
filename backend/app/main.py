@@ -39,7 +39,16 @@ from .desktop_bridge import (
 )
 from .update_checker import check_for_updates, load_builtin_changelog
 from .export_writer import encode_master_image, encode_zine_pdf
-from .logger import LOG_FILE, get_logger, get_recent_logs, log_event, setup_logging
+from .logger import (
+    LOG_FILE,
+    format_diagnostic_report,
+    get_active_log_file,
+    get_log_summary,
+    get_logger,
+    get_recent_logs,
+    log_event,
+    setup_logging,
+)
 from .raw_decoder import (
     HAS_RAWPY,
     RAW_EXTENSIONS,
@@ -62,6 +71,18 @@ from .workspace_store import (
 setup_logging()
 api_logger = get_logger("api")
 client_logger = get_logger("client")
+log_event(
+    api_logger,
+    logging.INFO,
+    "app_startup",
+    f"LutFilms Spectral & Optical Bench v{APP_VERSION} initialized",
+    context={
+        "version": APP_VERSION,
+        "desktopRuntime": is_desktop_runtime(),
+        "rawSupport": HAS_RAWPY,
+        "logFile": str(get_active_log_file()),
+    },
+)
 
 app = FastAPI(
     title="LutFilms Spectral & Optical Bench",
@@ -781,14 +802,44 @@ class ClientLogPayload(BaseModel):
 
 @app.get("/api/logs")
 def read_diagnostic_logs(
-    limit: int = Query(100, ge=1, le=300),
+    limit: int = Query(120, ge=1, le=500),
     min_level: str = Query("INFO"),
+    event: str = Query(""),
 ) -> dict[str, Any]:
-    """Return recent structured diagnostic log entries from the in-memory ring buffer."""
+    """Return recent structured diagnostic log entries and ring-buffer health summary."""
     return {
-        "logFile": str(LOG_FILE),
-        "entries": get_recent_logs(limit=limit, min_level=min_level),
+        "logFile": str(get_active_log_file()),
+        "summary": get_log_summary(),
+        "entries": get_recent_logs(limit=limit, min_level=min_level, event_filter=event),
     }
+
+
+@app.get("/api/logs/export")
+def export_diagnostic_log_bundle(
+    limit: int = Query(300, ge=10, le=500),
+    redact: bool = Query(True),
+) -> Response:
+    """Export a sanitized plain-text diagnostic report bundle for troubleshooting & issue reports."""
+    store = get_workspace_store()
+    cache_stats = store.get_cache_stats()
+    report_text = format_diagnostic_report(
+        app_version=APP_VERSION,
+        extra_meta={
+            "Desktop Mode": is_desktop_runtime(),
+            "LibRaw/rawpy": HAS_RAWPY,
+            "Cache Usage": f"{cache_stats.get('usedMB', 0)} MB / {cache_stats.get('maxCacheSizeMB', 0)} MB "
+            f"(blocks={cache_stats.get('blockCount', 0)}, thumbs={cache_stats.get('thumbCount', 0)})",
+        },
+        limit=limit,
+        redact_paths=redact,
+    )
+    return Response(
+        content=report_text.encode("utf-8"),
+        media_type="text/plain; charset=utf-8",
+        headers={
+            "Content-Disposition": f'attachment; filename="lutfilms-diagnostics-v{APP_VERSION}.log"'
+        },
+    )
 
 
 @app.post("/api/client-log")
@@ -877,8 +928,9 @@ async def decode_float16_wide_gamut(
         clamped_edge = max(256, min(int(max_edge), 6400))
         lin_p3, _, _ = decode_image_linear_p3(data, filename, max_edge=clamped_edge)
         h, w = lin_p3.shape[:2]
+        sanitized = np.clip(np.nan_to_num(lin_p3, nan=0.0, posinf=16.0, neginf=0.0), 0.0, 16.0)
         rgba16f = np.empty((h, w, 4), dtype=np.float16)
-        rgba16f[..., :3] = lin_p3.astype(np.float16)
+        rgba16f[..., :3] = sanitized.astype(np.float16)
         rgba16f[..., 3] = np.float16(1.0)
         payload = rgba16f.tobytes()
         log_event(
@@ -984,7 +1036,7 @@ def load_sample_plate_16f(kind: str) -> Response:
 
     rgb, _ = generate_calibrated_plate(kind)
     lin_srgb = _srgb_float_to_linear(rgb.astype(np.float32) / 255.0)
-    lin_p3 = np.maximum(0.0, lin_srgb @ SRGB_TO_P3_MAT.T)
+    lin_p3 = np.clip(np.nan_to_num(lin_srgb @ SRGB_TO_P3_MAT.T, nan=0.0, posinf=16.0, neginf=0.0), 0.0, 16.0)
     h, w = lin_p3.shape[:2]
     rgba16f = np.empty((h, w, 4), dtype=np.float16)
     rgba16f[..., :3] = lin_p3.astype(np.float16)

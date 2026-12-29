@@ -1364,7 +1364,36 @@ export class ChromaWebGLEngine {
 
   private histCanvas: HTMLCanvasElement | null = null;
   private histCtx: CanvasRenderingContext2D | null = null;
+  private masterUniforms = new Map<string, WebGLUniformLocation | null>();
+  private diffusionUniforms = new Map<string, WebGLUniformLocation | null>();
+  private lmMetaBuf = new Int32Array(MAX_LOCAL_MASK_LAYERS * 4);
+  private lmShapeABuf = new Float32Array(MAX_LOCAL_MASK_LAYERS * 4);
+  private lmShapeBBuf = new Float32Array(MAX_LOCAL_MASK_LAYERS * 4);
+  private lmAdjABuf = new Float32Array(MAX_LOCAL_MASK_LAYERS * 4);
+  private lmAdjBBuf = new Float32Array(MAX_LOCAL_MASK_LAYERS * 4);
+  private lmAdjCBuf = new Float32Array(MAX_LOCAL_MASK_LAYERS * 3);
+  private mixerFlatBuf = new Float32Array(24);
+  private selTargetFlatBuf = new Float32Array(12);
+  private lutRgba33Buf = new Float32Array(33 * 33 * 33 * 4);
   private isDisposed = false;
+
+  private getMasterLoc(name: string): WebGLUniformLocation | null {
+    let loc = this.masterUniforms.get(name);
+    if (loc === undefined) {
+      loc = this.gl.getUniformLocation(this.masterProg, name);
+      this.masterUniforms.set(name, loc);
+    }
+    return loc;
+  }
+
+  private getDiffusionLoc(name: string): WebGLUniformLocation | null {
+    let loc = this.diffusionUniforms.get(name);
+    if (loc === undefined) {
+      loc = this.gl.getUniformLocation(this.diffusionProg, name);
+      this.diffusionUniforms.set(name, loc);
+    }
+    return loc;
+  }
 
   constructor(canvas?: HTMLCanvasElement) {
     this.canvas = canvas ?? document.createElement('canvas');
@@ -1675,7 +1704,7 @@ export class ChromaWebGLEngine {
     gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
 
     const count = size * size * size;
-    const rgba = new Float32Array(count * 4);
+    const rgba = count === 35937 ? this.lutRgba33Buf : new Float32Array(count * 4);
     for (let i = 0; i < count; i++) {
       rgba[i * 4 + 0] = rgbFloatData[i * 3 + 0];
       rgba[i * 4 + 1] = rgbFloatData[i * 3 + 1];
@@ -1745,41 +1774,42 @@ export class ChromaWebGLEngine {
     if (!this.fboScratch || !this.imageTex) return;
     const gl = this.gl;
     const prog = this.diffusionProg;
+    const dLoc = (name: string) => this.getDiffusionLoc(name);
     gl.useProgram(prog);
     gl.viewport(0, 0, this.fboW, this.fboH);
-    gl.uniform1f(gl.getUniformLocation(prog, 'u_flipY'), 0.0);
-    gl.uniform2f(gl.getUniformLocation(prog, 'u_texelSize'), 1 / this.fboW, 1 / this.fboH);
-    gl.uniform1f(gl.getUniformLocation(prog, 'u_threshold'), threshold);
-    gl.uniform1f(gl.getUniformLocation(prog, 'u_radius'), radius);
-    gl.uniform3f(gl.getUniformLocation(prog, 'u_tintWeights'), tint[0], tint[1], tint[2]);
+    gl.uniform1f(dLoc('u_flipY'), 0.0);
+    gl.uniform2f(dLoc('u_texelSize'), 1 / this.fboW, 1 / this.fboH);
+    gl.uniform1f(dLoc('u_threshold'), threshold);
+    gl.uniform1f(dLoc('u_radius'), radius);
+    gl.uniform3f(dLoc('u_tintWeights'), tint[0], tint[1], tint[2]);
     gl.uniform4f(
-      gl.getUniformLocation(prog, 'u_cropRect'),
+      dLoc('u_cropRect'),
       geomUniforms.cropRect[0],
       geomUniforms.cropRect[1],
       geomUniforms.cropRect[2],
       geomUniforms.cropRect[3]
     );
-    gl.uniform1f(gl.getUniformLocation(prog, 'u_uprightAspect'), geomUniforms.uprightAspect);
-    gl.uniform1f(gl.getUniformLocation(prog, 'u_straightenRad'), geomUniforms.straightenRad);
-    gl.uniform1f(gl.getUniformLocation(prog, 'u_straightenZoom'), geomUniforms.straightenZoom);
-    gl.uniform1i(gl.getUniformLocation(prog, 'u_rotate90'), geomUniforms.rotate90);
-    gl.uniform1i(gl.getUniformLocation(prog, 'u_flipH'), geomUniforms.flipH);
-    gl.uniform1i(gl.getUniformLocation(prog, 'u_flipV'), geomUniforms.flipV);
+    gl.uniform1f(dLoc('u_uprightAspect'), geomUniforms.uprightAspect);
+    gl.uniform1f(dLoc('u_straightenRad'), geomUniforms.straightenRad);
+    gl.uniform1f(dLoc('u_straightenZoom'), geomUniforms.straightenZoom);
+    gl.uniform1i(dLoc('u_rotate90'), geomUniforms.rotate90);
+    gl.uniform1i(dLoc('u_flipH'), geomUniforms.flipH);
+    gl.uniform1i(dLoc('u_flipV'), geomUniforms.flipV);
 
     // Pass H: source image -> fboScratch
     gl.bindFramebuffer(gl.FRAMEBUFFER, this.fboScratch.fbo);
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, this.imageTex);
-    gl.uniform1i(gl.getUniformLocation(prog, 'u_tex'), 0);
-    gl.uniform1i(gl.getUniformLocation(prog, 'u_inputIsLinearP3'), this.inputIsLinearP3 ? 1 : 0);
-    gl.uniform1i(gl.getUniformLocation(prog, 'u_passDir'), 0);
+    gl.uniform1i(dLoc('u_tex'), 0);
+    gl.uniform1i(dLoc('u_inputIsLinearP3'), this.inputIsLinearP3 ? 1 : 0);
+    gl.uniform1i(dLoc('u_passDir'), 0);
     gl.drawArrays(gl.TRIANGLES, 0, 6);
 
     // Pass V: fboScratch -> dest
     gl.bindFramebuffer(gl.FRAMEBUFFER, dest.fbo);
     gl.bindTexture(gl.TEXTURE_2D, this.fboScratch.tex);
-    gl.uniform1i(gl.getUniformLocation(prog, 'u_inputIsLinearP3'), 0);
-    gl.uniform1i(gl.getUniformLocation(prog, 'u_passDir'), 1);
+    gl.uniform1i(dLoc('u_inputIsLinearP3'), 0);
+    gl.uniform1i(dLoc('u_passDir'), 1);
     gl.drawArrays(gl.TRIANGLES, 0, 6);
   }
 
@@ -1873,7 +1903,7 @@ export class ChromaWebGLEngine {
     gl.viewport(0, 0, outW, outH);
     gl.useProgram(this.masterProg);
 
-    const loc = (name: string) => gl.getUniformLocation(this.masterProg, name);
+    const loc = (name: string) => this.getMasterLoc(name);
 
     gl.uniform1f(loc('u_flipY'), 1.0);
     gl.uniform2f(loc('u_resolution'), outW, outH);
@@ -1953,14 +1983,22 @@ export class ChromaWebGLEngine {
     gl.bindTexture(gl.TEXTURE_2D, this.origImageTex ?? this.imageTex);
     gl.uniform1i(loc('u_origImage'), 8);
 
-    // Multi-Layer Local Adjustment Masks (pack enabled layers into 0..7 uniform arrays)
+    // Multi-Layer Local Adjustment Masks (pack enabled layers into 0..7 pre-allocated uniform buffers)
     const rawMasks = recipe.localMasks ?? [];
-    const metaFlat = new Int32Array(MAX_LOCAL_MASK_LAYERS * 4);
-    const shapeAFlat = new Float32Array(MAX_LOCAL_MASK_LAYERS * 4);
-    const shapeBFlat = new Float32Array(MAX_LOCAL_MASK_LAYERS * 4);
-    const adjAFlat = new Float32Array(MAX_LOCAL_MASK_LAYERS * 4);
-    const adjBFlat = new Float32Array(MAX_LOCAL_MASK_LAYERS * 4);
-    const adjCFlat = new Float32Array(MAX_LOCAL_MASK_LAYERS * 3);
+    const metaFlat = this.lmMetaBuf;
+    const shapeAFlat = this.lmShapeABuf;
+    const shapeBFlat = this.lmShapeBBuf;
+    const adjAFlat = this.lmAdjABuf;
+    const adjBFlat = this.lmAdjBBuf;
+    const adjCFlat = this.lmAdjCBuf;
+    if (rawMasks.length > 0) {
+      metaFlat.fill(0);
+      shapeAFlat.fill(0);
+      shapeBFlat.fill(0);
+      adjAFlat.fill(0);
+      adjBFlat.fill(0);
+      adjCFlat.fill(0);
+    }
 
     let activeCount = 0;
     let previewSlot = -1;
@@ -2103,7 +2141,7 @@ export class ChromaWebGLEngine {
     gl.uniform1f(loc('u_saturation'), recipe.saturation / 100);
     gl.uniform1f(loc('u_skinProtection'), recipe.skinProtection / 100);
 
-    const mixerFlat = new Float32Array(24);
+    const mixerFlat = this.mixerFlatBuf;
     MIXER_BAND_ORDER.forEach((bandId, idx) => {
       const b = recipe.mixer[bandId];
       mixerFlat[idx * 3 + 0] = (b.hue * Math.PI) / 180;
@@ -2130,7 +2168,8 @@ export class ChromaWebGLEngine {
     const targets = sel.targets.slice(0, 6);
     gl.uniform1i(loc('u_selEnabled'), sel.enabled && targets.length > 0 ? 1 : 0);
     gl.uniform1i(loc('u_selCount'), targets.length);
-    const targetFlat = new Float32Array(12);
+    const targetFlat = this.selTargetFlatBuf;
+    targetFlat.fill(0);
     targets.forEach((t, idx) => {
       targetFlat[idx * 2 + 0] = t.hue;
       targetFlat[idx * 2 + 1] = t.range;

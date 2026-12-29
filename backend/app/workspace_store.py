@@ -556,8 +556,13 @@ class LutFilmsWorkspaceStore:
     @staticmethod
     def _pack_16f_binary(lin_p3: np.ndarray) -> bytes:
         h, w = lin_p3.shape[:2]
+        sanitized = np.clip(
+            np.nan_to_num(lin_p3, nan=0.0, posinf=16.0, neginf=0.0),
+            0.0,
+            16.0,
+        )
         rgba16f = np.empty((h, w, 4), dtype=np.float16)
-        rgba16f[..., :3] = lin_p3.astype(np.float16)
+        rgba16f[..., :3] = sanitized.astype(np.float16)
         rgba16f[..., 3] = np.float16(1.0)
         header = struct.pack("<II", int(w), int(h))
         return header + rgba16f.tobytes()

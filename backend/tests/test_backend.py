@@ -187,8 +187,13 @@ def test_exif_normalization_helpers():
 
     b_key3, make3, model3 = _normalize_brand_and_model("OM Digital Solutions", "OM-1 Mark II")
     assert b_key3 == "olympus"
-    assert make3 == "Olympus"
+    assert make3 == "OM System"
     assert model3 == "OM-1 Mark II"
+
+    b_key3b, make3b, model3b = _normalize_brand_and_model("OLYMPUS IMAGING CORP.", "E-M5MarkIII")
+    assert b_key3b == "olympus"
+    assert make3b == "Olympus"
+    assert model3b == "E-M5MarkIII"
 
     b_key4, make4, model4 = _normalize_brand_and_model("KONICA MINOLTA", "ALPHA-7 DIGITAL")
     assert b_key4 == "minolta"
@@ -965,7 +970,7 @@ def test_v23_changelog_parser_and_dual_source_update_checker(monkeypatch) -> Non
     cl_body = cl_res.json()
     assert cl_body["available"] is True
     assert len(cl_body["releases"]) >= 10
-    assert cl_body["releases"][0]["version"] == "2.6.0"
+    assert cl_body["releases"][0]["version"] == update_checker.APP_VERSION
 
     class _FakeHttpResp:
         def __init__(self, status: int, payload: dict):
@@ -1169,8 +1174,8 @@ def test_v25_advanced_darkroom_workflows_and_hygiene(tmp_path, monkeypatch) -> N
     repo_root = Path(__file__).resolve().parents[2]
     version_txt = (repo_root / "VERSION").read_text(encoding="utf-8").strip()
     pkg_json = json.loads((repo_root / "frontend" / "package.json").read_text(encoding="utf-8"))
-    assert version_txt == "2.6.0"
-    assert pkg_json["version"] == "2.6.0"
+    assert version_txt == "2.6.1"
+    assert pkg_json["version"] == version_txt
 
     # 1. Verify all v2.5.0 workflow modules exist and uphold AGENTS.md hygiene (zero native title=, zero emojis)
     v25_files = [
@@ -1277,6 +1282,108 @@ def test_v25_advanced_darkroom_workflows_and_hygiene(tmp_path, monkeypatch) -> N
     assert saved_item["frame"]["watermarkTone"] == "auto-contrast"
     assert loaded["session"]["customLuts"][0]["folder"] == "Fuji_Pack"
     assert loaded["session"]["customLuts"][0]["pinned"] is True
+
+
+def test_v2_6_1_bugfixes_float16_guard_platform_updates_and_log_diagnostics(tmp_path, monkeypatch) -> None:
+    """Verify v2.6.1 OM System EXIF fix, Float16 NaN/Inf sanitization, macOS/Windows update asset matching, and log export."""
+    import re
+    import sys
+    from pathlib import Path
+    from fastapi.testclient import TestClient
+
+    from app import update_checker
+    from app.logger import _redact_user_paths
+    from app.main import app
+    from app.raw_decoder import _normalize_brand_and_model
+    from app.workspace_store import LutFilmsWorkspaceStore
+
+    # 1. OM System vs Olympus brand normalization
+    b_om, make_om, model_om = _normalize_brand_and_model("OM Digital Solutions", "OM-1 Mark II")
+    assert b_om == "olympus"
+    assert make_om == "OM System"
+    assert model_om == "OM-1 Mark II"
+
+    b_oly, make_oly, model_oly = _normalize_brand_and_model("OLYMPUS CORPORATION", "Olympus PEN-F")
+    assert b_oly == "olympus"
+    assert make_oly == "Olympus"
+    assert model_oly == "PEN-F"
+
+    # 2. Float16 NaN / +Inf / -Inf finite-range guard in 16F binary block packer
+    dirty_p3 = np.array(
+        [[[np.nan, np.inf, -np.inf], [0.42, 99.0, -0.5]]],
+        dtype=np.float32,
+    )
+    packed = LutFilmsWorkspaceStore._pack_16f_binary(dirty_p3)
+    w, h, raw_f16 = LutFilmsWorkspaceStore._unpack_16f_binary(packed)
+    assert (w, h) == (2, 1)
+    unpacked_arr = np.frombuffer(raw_f16, dtype=np.float16).reshape((1, 2, 4))
+    assert np.all(np.isfinite(unpacked_arr))
+    assert float(unpacked_arr[0, 0, 0]) == 0.0
+    assert float(unpacked_arr[0, 0, 1]) == 16.0
+    assert float(unpacked_arr[0, 0, 2]) == 0.0
+    assert float(unpacked_arr[0, 1, 1]) == 16.0
+    assert float(unpacked_arr[0, 1, 2]) == 0.0
+
+    # 3. Platform-aware GitHub Releases installer asset selection (.dmg on darwin vs .exe on win32)
+    gh_release = {
+        "tag_name": "v2.7.0",
+        "draft": False,
+        "prerelease": False,
+        "html_url": "https://github.com/DannyWu/lutfilms/releases/tag/v2.7.0",
+        "published_at": "2026-12-30T10:00:00Z",
+        "body": "Optical release",
+        "assets": [
+            {
+                "name": "LUTFILMS_Setup_v2.7.0_x64.exe",
+                "browser_download_url": "https://github.com/DannyWu/lutfilms/releases/download/v2.7.0/LUTFILMS_Setup_v2.7.0_x64.exe",
+            },
+            {
+                "name": "LUTFILMS-v2.7.0-macOS.dmg",
+                "browser_download_url": "https://github.com/DannyWu/lutfilms/releases/download/v2.7.0/LUTFILMS-v2.7.0-macOS.dmg",
+            },
+        ],
+    }
+    monkeypatch.setattr(sys, "platform", "darwin")
+    norm_mac = update_checker._normalize_remote_payload(gh_release, "https://api.github.com/repos/DannyWu/lutfilms/releases/latest")
+    assert norm_mac is not None
+    assert norm_mac["downloadUrl"].endswith(".dmg")
+
+    monkeypatch.setattr(sys, "platform", "win32")
+    norm_win = update_checker._normalize_remote_payload(gh_release, "https://api.github.com/repos/DannyWu/lutfilms/releases/latest")
+    assert norm_win is not None
+    assert norm_win["downloadUrl"].endswith(".exe")
+
+    # 4. Structured diagnostic summary, event filter, and privacy-redacted report export
+    monkeypatch.setenv("LUTFILMS_DATA_DIR", str(tmp_path / "appdata_diag"))
+    client = TestClient(app)
+    client.post(
+        "/api/client-log",
+        json={
+            "level": "WARNING",
+            "event": "webgl_context_restored",
+            "message": "GPU context recovered cleanly at C:\\Users\\TestPhotographer\\Pictures\\RAW",
+        },
+    )
+    logs_res = client.get("/api/logs?limit=50&event=webgl_context").json()
+    assert "summary" in logs_res
+    assert logs_res["summary"]["capacity"] == 500
+    assert any(e["event"] == "webgl_context_restored" and e.get("source") == "client" for e in logs_res["entries"])
+
+    export_res = client.get("/api/logs/export?redact=true")
+    assert export_res.status_code == 200
+    report_txt = export_res.text
+    assert "LUTFILMS Optical Darkroom Workstation - Diagnostic Report" in report_txt
+    assert "TestPhotographer" not in report_txt
+    assert _redact_user_paths("/Users/Alice/Pictures/DSC001.ARW") == "/Users/<USER>/Pictures/DSC001.ARW"
+
+    # 5. Documentation emoji-free & stale-path hygiene audit
+    repo_root = Path(__file__).resolve().parents[2]
+    emoji_re = re.compile(r"[\U0001F300-\U0001FAFF]")
+    for doc_rel in ("README.md", "CHANGELOG.md", "docs/ARCHITECTURE.md", "docs/DEVELOPMENT.md", "docs/USER_GUIDE.md"):
+        doc_text = (repo_root / doc_rel).read_text(encoding="utf-8")
+        assert not emoji_re.search(doc_text), f"Emoji found in {doc_rel}"
+        assert "i:\\Workspace\\Ai\\chromalab" not in doc_text, f"Stale chromalab path found in {doc_rel}"
+
 
 
 

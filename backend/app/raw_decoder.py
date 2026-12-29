@@ -53,7 +53,8 @@ BRAND_MAP: list[tuple[re.Pattern[str], tuple[str, str]]] = [
     (re.compile(r"fujifilm|fuji", re.I), ("fujifilm", "Fujifilm")),
     (re.compile(r"hasselblad", re.I), ("hasselblad", "Hasselblad")),
     (re.compile(r"leica", re.I), ("leica", "Leica")),
-    (re.compile(r"olympus|om\s*digital|om\s*system", re.I), ("olympus", "Olympus")),
+    (re.compile(r"om\s*digital|om\s*system", re.I), ("olympus", "OM System")),
+    (re.compile(r"olympus", re.I), ("olympus", "Olympus")),
     (re.compile(r"konica\s*minolta|minolta", re.I), ("minolta", "Minolta")),
     (re.compile(r"pentax", re.I), ("pentax", "Pentax")),
     (re.compile(r"ricoh", re.I), ("ricoh", "Ricoh")),
@@ -69,7 +70,6 @@ BRAND_MAP: list[tuple[re.Pattern[str], tuple[str, str]]] = [
     (re.compile(r"polaroid", re.I), ("polaroid", "Polaroid")),
     (re.compile(r"apple|iphone", re.I), ("apple", "Apple")),
     (re.compile(r"panasonic|lumix", re.I), ("leica", "Lumix")),
-    (re.compile(r"olympus|om\s*digital", re.I), ("minimal", "OM System")),
 ]
 
 # Exact linear Bradford-matched matrix: Linear sRGB (D65) -> Linear Display P3 (D65)
@@ -91,6 +91,73 @@ P3_TO_SRGB_MAT = np.array(
     ],
     dtype=np.float32,
 )
+
+# Fused float32 OKLab / Display-P3 matrices & precomputed 1D LUTs for fast SIMD RAW & 8-bit decoding
+_SRGB_TO_LMS_MAT = np.array(
+    [
+        [0.4122214708, 0.5363325363, 0.0514459929],
+        [0.2119034982, 0.6806995451, 0.1073969566],
+        [0.0883024619, 0.2817188376, 0.6299787005],
+    ],
+    dtype=np.float32,
+)
+_LMS_TO_SRGB_MAT = np.array(
+    [
+        [+4.0767416621, -3.3077115913, +0.2309699292],
+        [-1.2684380046, +2.6097574011, -0.3413193965],
+        [-0.0041960863, -0.7034186147, +1.7076147010],
+    ],
+    dtype=np.float32,
+)
+_CBRT_LMS_TO_OKLAB_T = np.array(
+    [
+        [0.2104542553, 0.7936177850, -0.0040720468],
+        [1.9779984951, -2.4285922050, 0.4505937099],
+        [0.0259040371, 0.7827717662, -0.8086757660],
+    ],
+    dtype=np.float32,
+).T.copy()
+_OKLAB_TO_CBRT_LMS_T = np.array(
+    [
+        [1.0, +0.3963377774, +0.2158037573],
+        [1.0, -0.1055613458, -0.0638541728],
+        [1.0, -0.0894841775, -1.2914855480],
+    ],
+    dtype=np.float32,
+).T.copy()
+_P3_TO_LMS_T = (_SRGB_TO_LMS_MAT @ P3_TO_SRGB_MAT).T.astype(np.float32).copy()
+_LMS_TO_P3_T = (SRGB_TO_P3_MAT @ _LMS_TO_SRGB_MAT).T.astype(np.float32).copy()
+
+_U8_GRID = np.linspace(0.0, 1.0, 256, dtype=np.float64)
+_SRGB_U8_TO_LINEAR_LUT = np.where(
+    _U8_GRID <= 0.04045,
+    _U8_GRID / 12.92,
+    np.power((_U8_GRID + 0.055) / 1.055, 2.4),
+).astype(np.float32)
+
+_LIN_GRID_4096 = np.linspace(0.0, 1.0, 4097, dtype=np.float64)
+_LINEAR_TO_SRGB_U8_LUT = np.clip(
+    np.rint(
+        np.where(
+            _LIN_GRID_4096 <= 0.0031308,
+            _LIN_GRID_4096 * 12.92,
+            1.055 * np.power(np.maximum(_LIN_GRID_4096, 1e-8), 1.0 / 2.4) - 0.055,
+        )
+        * 255.0
+    ),
+    0,
+    255,
+).astype(np.uint8)
+
+_ISP_SCURVE_LUT = np.where(
+    _LIN_GRID_4096 <= 0.48,
+    0.48 * np.power(np.maximum(0.0, _LIN_GRID_4096 / 0.48), 1.15),
+    1.0 - 0.52 * np.power(np.maximum(0.0, (1.0 - _LIN_GRID_4096) / 0.52), 1.15),
+).astype(np.float32)
+
+_CBRT_MAX_VAL = 2.5
+_CBRT_LUT_SIZE = 32768
+_CBRT_LUT = np.cbrt(np.linspace(0.0, _CBRT_MAX_VAL, _CBRT_LUT_SIZE + 1, dtype=np.float64)).astype(np.float32)
 
 
 def _clean_text(value: Any) -> str:
@@ -441,78 +508,76 @@ def extract_exif_metadata(data: bytes, filename: str) -> dict[str, Any]:
 
 
 def _srgb_float_to_linear(c: np.ndarray) -> np.ndarray:
-    v = np.clip(c, 0.0, 1.0)
-    return np.where(v <= 0.04045, v / 12.92, np.power((v + 0.055) / 1.055, 2.4))
+    v = np.clip(c, np.float32(0.0), np.float32(1.0)).astype(np.float32, copy=False)
+    return np.where(
+        v <= np.float32(0.04045),
+        v * np.float32(1.0 / 12.92),
+        np.power((v + np.float32(0.055)) * np.float32(1.0 / 1.055), np.float32(2.4)),
+    ).astype(np.float32, copy=False)
 
 
 def _linear_to_srgb_uint8(linear_rgb: np.ndarray) -> np.ndarray:
-    c = np.clip(linear_rgb, 0.0, 1.0)
-    srgb = np.where(
-        c <= 0.0031308,
-        c * 12.92,
-        1.055 * np.power(np.maximum(c, 1e-8), 1.0 / 2.4) - 0.055,
-    )
-    return np.clip(np.rint(srgb * 255.0), 0, 255).astype(np.uint8)
+    idx = np.clip(
+        np.rint(np.clip(linear_rgb, np.float32(0.0), np.float32(1.0)) * np.float32(4096.0)),
+        0,
+        4096,
+    ).astype(np.int32)
+    return _LINEAR_TO_SRGB_U8_LUT[idx]
 
 
 def _apply_raw_isp_colorimetric_base(lin_p3: np.ndarray) -> np.ndarray:
     """Transform flat scene-linear sensor data into vibrant camera-standard reference rendering.
 
-    Camera JPEGs bake in black-pedestal subtraction, an ISP perceptual S-curve, and ~1.34x chroma purity
-    compensation (Hunt effect). Without this IDT, linear RAW looks washed-out and pale under film LUTs.
+    Processed in L3-cache-resident row tiles (128 rows) with fused float32 OKLab/P3 matrices and
+    high-density 1D cube-root & S-curve LUTs so multi-megapixel buffers never thrash main RAM bandwidth.
     """
-    # 1. Convert Linear P3 -> Linear sRGB -> Perceptual OKLab
-    lin_srgb = lin_p3 @ P3_TO_SRGB_MAT.T
-    l_lms = np.maximum(0.0, 0.4122214708 * lin_srgb[..., 0] + 0.5363325363 * lin_srgb[..., 1] + 0.0514459929 * lin_srgb[..., 2])
-    m_lms = np.maximum(0.0, 0.2119034982 * lin_srgb[..., 0] + 0.6806995451 * lin_srgb[..., 1] + 0.1073969566 * lin_srgb[..., 2])
-    s_lms = np.maximum(0.0, 0.0883024619 * lin_srgb[..., 0] + 0.2817188376 * lin_srgb[..., 1] + 0.6299787005 * lin_srgb[..., 2])
+    p3_f32 = np.asarray(lin_p3, dtype=np.float32)
+    h, w = p3_f32.shape[:2]
+    out_p3 = np.empty((h, w, 3), dtype=np.float32)
+    cbrt_scale = np.float32(_CBRT_LUT_SIZE / _CBRT_MAX_VAL)
+    cbrt_ceil = np.float32(_CBRT_MAX_VAL)
 
-    l_ = np.cbrt(l_lms)
-    m_ = np.cbrt(m_lms)
-    s_ = np.cbrt(s_lms)
+    for y0 in range(0, h, 128):
+        chunk = p3_f32[y0 : y0 + 128]
+        lms = chunk @ _P3_TO_LMS_T
+        np.clip(lms, np.float32(0.0), cbrt_ceil, out=lms)
+        lms_cbrt = _CBRT_LUT[(lms * cbrt_scale).astype(np.int32)]
+        lab = lms_cbrt @ _CBRT_LMS_TO_OKLAB_T
 
-    L = 0.2104542553 * l_ + 0.7936177850 * m_ - 0.0040720468 * s_
-    a = 1.9779984951 * l_ - 2.4285922050 * m_ + 0.4505937099 * s_
-    b = 0.0259040371 * l_ + 0.7827717662 * m_ - 0.8086757660 * s_
+        L = lab[..., 0]
+        a = lab[..., 1]
+        b = lab[..., 2]
 
-    # 2. Gentle Camera-Standard sensitometric midtone contrast S-curve on [0..1] portion while keeping >1.0 headroom
-    L_clamped = np.clip(L, 0.0, 1.0)
-    L_excess = np.maximum(0.0, L - 1.0)
-    centered = L_clamped - 0.48
-    L_curved = np.where(
-        L_clamped <= 0.48,
-        0.48 * np.power(np.maximum(0.0, L_clamped / 0.48), 1.15),
-        1.0 - 0.52 * np.power(np.maximum(0.0, (1.0 - L_clamped) / 0.52), 1.15),
-    )
-    L_out = L_curved + L_excess * 0.85
+        L_excess = np.maximum(np.float32(0.0), L - np.float32(1.0))
+        s_idx = np.clip((L * np.float32(4096.0)).astype(np.int32), 0, 4096)
+        L_out = _ISP_SCURVE_LUT[s_idx] + L_excess * np.float32(0.85)
 
-    # 3. Colorimetric Purity Boost (1.36x base chroma + adaptive vibrance for low-to-mid saturation colors)
-    chroma = np.hypot(a, b)
-    vibrance_env = 1.38 - 0.24 * np.clip(chroma / 0.18, 0.0, 1.0)
-    shadow_noise_guard = np.clip(L_out / 0.07, 0.25, 1.0)
-    chroma_gain = 1.0 + (vibrance_env - 1.0) * shadow_noise_guard
-    a_out = a * chroma_gain
-    b_out = b * chroma_gain
+        chroma = np.sqrt(a * a + b * b)
+        vibrance_env = np.float32(1.38) - np.float32(0.24) * np.clip(
+            chroma * np.float32(1.0 / 0.18), np.float32(0.0), np.float32(1.0)
+        )
+        shadow_noise_guard = np.clip(
+            L_out * np.float32(1.0 / 0.07), np.float32(0.25), np.float32(1.0)
+        )
+        chroma_gain = np.float32(1.0) + (vibrance_env - np.float32(1.0)) * shadow_noise_guard
 
-    # Convert back OKLab -> Linear sRGB -> Linear P3
-    lo_ = L_out + 0.3963377774 * a_out + 0.2158037573 * b_out
-    mo_ = L_out - 0.1055613458 * a_out - 0.0638541728 * b_out
-    so_ = L_out - 0.0894841775 * a_out - 1.2914855480 * b_out
+        lab[..., 0] = L_out
+        lab[..., 1] = a * chroma_gain
+        lab[..., 2] = b * chroma_gain
 
-    l_lin = np.maximum(0.0, lo_ * lo_ * lo_)
-    m_lin = np.maximum(0.0, mo_ * mo_ * mo_)
-    s_lin = np.maximum(0.0, so_ * so_ * so_)
+        lms_out = lab @ _OKLAB_TO_CBRT_LMS_T
+        np.maximum(lms_out, np.float32(0.0), out=lms_out)
+        lms_out *= lms_out * lms_out
+        p3_tile = lms_out @ _LMS_TO_P3_T
+        np.maximum(p3_tile, np.float32(0.0), out=out_p3[y0 : y0 + 128])
 
-    r_srgb = +4.0767416621 * l_lin - 3.3077115913 * m_lin + 0.2309699292 * s_lin
-    g_srgb = -1.2684380046 * l_lin + 2.6097574011 * m_lin - 0.3413193965 * s_lin
-    b_srgb = -0.0041960863 * l_lin - 0.7034186147 * m_lin + 1.7076147010 * s_lin
-
-    out_srgb = np.stack([r_srgb, g_srgb, b_srgb], axis=-1)
-    out_p3 = np.maximum(0.0, out_srgb @ SRGB_TO_P3_MAT.T)
-    return out_p3.astype(np.float32)
+    return out_p3
 
 
-def _decode_raw_linear_p3(data: bytes) -> tuple[np.ndarray, int]:
+def _decode_raw_linear_p3(
+    data: bytes,
+    max_edge: int | None = None,
+) -> tuple[np.ndarray, int, tuple[int, int]]:
     """Decode camera RAW buffer via LibRaw into vibrant 16-bit Display-P3 float32."""
     if not HAS_RAWPY:
         raise RuntimeError("当前环境未安装 rawpy，无法解码相机原生 RAW 文件。")
@@ -528,34 +593,65 @@ def _decode_raw_linear_p3(data: bytes) -> tuple[np.ndarray, int]:
                 gamma=(1, 1),
                 highlight_mode=rawpy.HighlightMode.Clip,
             )
-            lin_p3 = linear16.astype(np.float32) / 65535.0
-            luma = 0.22897 * lin_p3[..., 0] + 0.69174 * lin_p3[..., 1] + 0.07929 * lin_p3[..., 2]
+            orig_h, orig_w = int(linear16.shape[0]), int(linear16.shape[1])
+            # Fast anti-aliased 2x2 integer box-binning while still in uint16 when full sensor >= 2x max_edge
+            while max_edge and max(linear16.shape[1], linear16.shape[0]) >= max_edge * 2:
+                eh = (linear16.shape[0] // 2) * 2
+                ew = (linear16.shape[1] // 2) * 2
+                if eh < 64 or ew < 64:
+                    break
+                linear16 = (
+                    (
+                        linear16[0:eh:2, 0:ew:2].astype(np.uint32)
+                        + linear16[1:eh:2, 0:ew:2]
+                        + linear16[0:eh:2, 1:ew:2]
+                        + linear16[1:eh:2, 1:ew:2]
+                    )
+                    >> 2
+                ).astype(np.uint16)
+            lin_p3 = linear16.astype(np.float32) * np.float32(1.0 / 65535.0)
+            if max_edge and max(lin_p3.shape[1], lin_p3.shape[0]) > max_edge:
+                lin_p3 = _resize_float_rgb(lin_p3, max_edge)
+
+            step = max(1, max(lin_p3.shape[0], lin_p3.shape[1]) // 640)
+            sub = lin_p3[::step, ::step]
+            luma_sub = (
+                np.float32(0.22897) * sub[..., 0]
+                + np.float32(0.69174) * sub[..., 1]
+                + np.float32(0.07929) * sub[..., 2]
+            )
 
             # Subtract optical flare / sensor black pedestal so RAW shadows have crisp black density
-            black_pedestal = float(np.percentile(luma, 0.35)) * 0.86
+            black_pedestal = float(np.percentile(luma_sub, 0.35)) * 0.86
             if 0.0002 < black_pedestal < 0.08:
-                lin_p3 = np.maximum(0.0, (lin_p3 - black_pedestal) / (1.0 - black_pedestal))
-                luma = 0.22897 * lin_p3[..., 0] + 0.69174 * lin_p3[..., 1] + 0.07929 * lin_p3[..., 2]
+                ped_f = np.float32(black_pedestal)
+                inv_ped = np.float32(1.0 / (1.0 - black_pedestal))
+                lin_p3 = np.maximum(np.float32(0.0), (lin_p3 - ped_f) * inv_ped)
+                luma_sub = np.maximum(np.float32(0.0), (luma_sub - ped_f) * inv_ped)
 
-            # Matrix metering: anchor midtones (P50 / P75) to lively camera exposure without letting tiny speculars underexpose
-            p50 = float(np.percentile(luma, 50.0))
-            p85 = float(np.percentile(luma, 85.0))
-            p992 = float(np.percentile(luma, 99.2))
+            # Matrix metering: single-pass percentiles anchoring midtones without letting speculars underexpose
+            p50, p85, p992 = [float(v) for v in np.percentile(luma_sub, [50.0, 85.0, 99.2])]
             gain_mid = 0.185 / max(p50, 1e-4)
             gain_upper = 0.56 / max(p85, 1e-4)
             gain_hi_guard = 1.25 / max(p992, 1e-4)
-            gain = float(np.clip(min(max(gain_mid * 0.65 + gain_upper * 0.35, gain_hi_guard * 0.85), gain_hi_guard * 1.45), 0.35, 10.0))
+            gain = float(
+                np.clip(
+                    min(max(gain_mid * 0.65 + gain_upper * 0.35, gain_hi_guard * 0.85), gain_hi_guard * 1.45),
+                    0.35,
+                    10.0,
+                )
+            )
 
-            lin_exposed = np.clip(lin_p3 * gain, 0.0, 2.2)
+            lin_exposed = np.clip(lin_p3 * np.float32(gain), np.float32(0.0), np.float32(2.2))
             lin_developed = _apply_raw_isp_colorimetric_base(lin_exposed)
             log_event(
                 raw_logger,
                 logging.INFO,
                 "raw_16bit_p3",
-                f"LibRaw 16-bit P3D65 developed ({lin_p3.shape[1]}x{lin_p3.shape[0]})",
+                f"LibRaw 16-bit P3D65 developed ({orig_w}x{orig_h} -> {lin_developed.shape[1]}x{lin_developed.shape[0]})",
                 context={"pedestal": round(black_pedestal, 5), "exposureGain": round(gain, 3)},
             )
-            return np.clip(lin_developed, 0.0, 2.2).astype(np.float32), 16
+            return np.clip(lin_developed, np.float32(0.0), np.float32(2.2)), 16, (orig_w, orig_h)
         except Exception as exc:
             log_event(
                 raw_logger,
@@ -568,22 +664,43 @@ def _decode_raw_linear_p3(data: bytes) -> tuple[np.ndarray, int]:
                 output_bps=8,
                 output_color=rawpy.ColorSpace.sRGB,
             )
-            lin_srgb = _srgb_float_to_linear(rgb8.astype(np.float32) / 255.0)
-            lin_p3 = np.maximum(0.0, lin_srgb @ SRGB_TO_P3_MAT.T)
-            return np.clip(lin_p3, 0.0, 1.0).astype(np.float32), 8
+            orig_h, orig_w = int(rgb8.shape[0]), int(rgb8.shape[1])
+            if max_edge and max(orig_w, orig_h) > max_edge:
+                scale = max_edge / float(max(orig_w, orig_h))
+                nw = max(1, int(round(orig_w * scale)))
+                nh = max(1, int(round(orig_h * scale)))
+                rgb8 = np.asarray(Image.fromarray(rgb8).resize((nw, nh), Image.Resampling.BILINEAR), dtype=np.uint8)
+            lin_srgb = _SRGB_U8_TO_LINEAR_LUT[rgb8]
+            lin_p3 = np.maximum(np.float32(0.0), lin_srgb @ SRGB_TO_P3_MAT.T)
+            return np.clip(lin_p3, np.float32(0.0), np.float32(1.0)), 8, (orig_w, orig_h)
 
 
 def _resize_float_rgb(arr: np.ndarray, max_edge: int) -> np.ndarray:
-    h, w = arr.shape[:2]
+    cur = np.asarray(arr, dtype=np.float32)
+    # Anti-aliased 2x2 box decimation first when source is >= 2x target max_edge
+    while max(cur.shape[0], cur.shape[1]) >= max_edge * 2:
+        eh = (cur.shape[0] // 2) * 2
+        ew = (cur.shape[1] // 2) * 2
+        if eh < 64 or ew < 64:
+            break
+        cur = (
+            cur[0:eh:2, 0:ew:2]
+            + cur[1:eh:2, 0:ew:2]
+            + cur[0:eh:2, 1:ew:2]
+            + cur[1:eh:2, 1:ew:2]
+        ) * np.float32(0.25)
+    h, w = cur.shape[:2]
     if max(h, w) <= max_edge:
-        return arr
+        return cur
     scale = max_edge / float(max(w, h))
     nw = max(1, int(round(w * scale)))
     nh = max(1, int(round(h * scale)))
-    # Resize per-channel in float32 via Pillow mode='F' to preserve >1.0 HDR float headroom!
+    # Contiguous per-channel resize in float32 via Pillow mode='F' preserving >1.0 HDR float headroom
     chans = [
         np.asarray(
-            Image.fromarray(arr[..., c], mode="F").resize((nw, nh), Image.Resampling.BILINEAR),
+            Image.fromarray(np.ascontiguousarray(cur[..., c]), mode="F").resize(
+                (nw, nh), Image.Resampling.BILINEAR
+            ),
             dtype=np.float32,
         )
         for c in range(3)
@@ -603,20 +720,23 @@ def decode_image_linear_p3(
     bit_depth = 8
 
     lin_p3: np.ndarray
+    orig_w: int
+    orig_h: int
     if is_raw:
-        lin_p3, bit_depth = _decode_raw_linear_p3(data)
+        lin_p3, bit_depth, (orig_w, orig_h) = _decode_raw_linear_p3(data, max_edge=max_edge)
     else:
         try:
             with Image.open(io.BytesIO(data)) as img:
                 img = ImageOps.exif_transpose(img)
+                orig_w, orig_h = img.size
                 icc = img.info.get("icc_profile")
                 is_p3_tagged = bool(icc and b"Display P3" in icc)
 
                 if img.mode in ("I;16", "I;16L", "I;16B", "I"):
                     bit_depth = 16
                     arr = np.asarray(img, dtype=np.float32)
-                    max_val = 65535.0 if arr.max() > 255 else 255.0
-                    norm = np.clip(arr / max_val, 0.0, 1.0)
+                    max_val = np.float32(65535.0 if arr.max() > 255 else 255.0)
+                    norm = np.clip(arr / max_val, np.float32(0.0), np.float32(1.0))
                     lin_gray = _srgb_float_to_linear(norm)
                     lin_p3 = np.stack([lin_gray, lin_gray, lin_gray], axis=-1)
                 else:
@@ -631,30 +751,36 @@ def decode_image_linear_p3(
                     else:
                         img = img.convert("RGB")
 
-                    arr_f = np.asarray(img, dtype=np.float32) / 255.0
-                    lin = _srgb_float_to_linear(arr_f)
+                    if max_edge and max(orig_w, orig_h) > max_edge:
+                        scale = max_edge / float(max(orig_w, orig_h))
+                        nw = max(1, int(round(orig_w * scale)))
+                        nh = max(1, int(round(orig_h * scale)))
+                        img = img.resize((nw, nh), Image.Resampling.BILINEAR)
+
+                    arr_u8 = np.asarray(img, dtype=np.uint8)
+                    lin = _SRGB_U8_TO_LINEAR_LUT[arr_u8]
                     if is_p3_tagged:
                         lin_p3 = lin
                     else:
-                        lin_p3 = np.maximum(0.0, lin @ SRGB_TO_P3_MAT.T)
+                        lin_p3 = np.maximum(np.float32(0.0), lin @ SRGB_TO_P3_MAT.T)
         except Exception:
             if HAS_RAWPY:
-                lin_p3, bit_depth = _decode_raw_linear_p3(data)
+                lin_p3, bit_depth, (orig_w, orig_h) = _decode_raw_linear_p3(data, max_edge=max_edge)
                 is_raw = True
             else:
                 raise ValueError(f"不支持或已损坏的图像文件: {filename}")
 
-    orig_h, orig_w = lin_p3.shape[:2]
-    if max_edge and max(orig_w, orig_h) > max_edge:
+    if max_edge and max(lin_p3.shape[1], lin_p3.shape[0]) > max_edge:
         lin_p3 = _resize_float_rgb(lin_p3, max_edge)
 
     # Convert Linear P3 -> Linear sRGB with soft shoulder for 8-bit preview & OKLab photometry
-    lin_srgb = np.maximum(0.0, lin_p3 @ P3_TO_SRGB_MAT.T)
-    knee = 0.82
-    over = np.maximum(lin_srgb - knee, 0.0)
+    lin_srgb = np.maximum(np.float32(0.0), lin_p3 @ P3_TO_SRGB_MAT.T)
+    knee = np.float32(0.82)
+    one_minus_knee = np.float32(0.18)
+    over = np.maximum(lin_srgb - knee, np.float32(0.0))
     lin_srgb_rolled = np.where(
         lin_srgb > knee,
-        knee + (1.0 - knee) * (over / (over + (1.0 - knee))),
+        knee + one_minus_knee * (over / (over + one_minus_knee)),
         lin_srgb,
     )
     rgb_uint8 = _linear_to_srgb_uint8(lin_srgb_rolled)

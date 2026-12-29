@@ -8,6 +8,7 @@ import {
 import {
   apiCheckSystemUpdate,
   apiCreateDesktopShortcut,
+  apiExportDiagnosticReport,
   apiFetchDesktopFileAssociation,
   apiFetchSystemChangelog,
   apiOpenExternalUrl,
@@ -15,7 +16,7 @@ import {
   type DiagnosticLogRecord,
 } from '../api';
 import { UI_LANGUAGE_OPTIONS, getUiLanguageOption, tr } from '../i18n';
-import type { ClientLogEntry } from '../logger';
+import { mergeDiagnosticLogs, type ClientLogEntry } from '../logger';
 import type {
   AppSettings,
   CacheStats,
@@ -147,6 +148,7 @@ export const PreferencesModal: React.FC<PreferencesModalProps> = ({
   const [changelogEntries, setChangelogEntries] = useState<ChangelogReleaseEntry[]>([]);
   const [loadingChangelog, setLoadingChangelog] = useState<boolean>(false);
   const [fileAssoc, setFileAssoc] = useState<DesktopFileAssociationStatus | null>(null);
+  const [logLevelFilter, setLogLevelFilter] = useState<'ALL' | 'WARNING' | 'ERROR'>('ALL');
   const uiLang: UiLanguageId = settings.uiLanguage || 'zh';
   const refreshLogsRef = React.useRef(onRefreshLogs);
   refreshLogsRef.current = onRefreshLogs;
@@ -927,9 +929,13 @@ export const PreferencesModal: React.FC<PreferencesModalProps> = ({
                   </div>
                   <div className="cl-shortcut-grid">
                     <div><kbd>Tab</kbd> 隐藏/展开侧栏进入纯净观片台</div>
-                    <div><kbd>Z</kbd> 按住开启 200% 蔡司圆形观片放大镜</div>
+                    <div><kbd>Z</kbd> 按住开启 200%/400% 蔡司圆形放大镜</div>
                     <div><kbd>Ctrl + K</kbd> 瞬时光学指令与色典搜索面板</div>
-                    <div><kbd>C</kbd> 开启/完成画布构图裁剪</div>
+                    <div><kbd>C</kbd> 开启/完成画布构图裁剪与拉直</div>
+                    <div><kbd>Q</kbd> 开启/关闭 16F 污点祛斑修复画笔</div>
+                    <div><kbd>H</kbd> 祛斑模式下显隐修复锚点圆环</div>
+                    <div><kbd>G</kbd> 全屏接触印相灯箱挑片墙</div>
+                    <div><kbd>X</kbd> 双图同屏焦点与影调联动比对</div>
                     <div><kbd>M</kbd> 局部蒙版面板 / 选区预览</div>
                     <div><kbd>[ / ]</kbd> 缩小/放大实时光圈画笔</div>
                     <div><kbd>Shift + [ / ]</kbd> 调节画笔双圈羽化柔度</div>
@@ -938,6 +944,7 @@ export const PreferencesModal: React.FC<PreferencesModalProps> = ({
                     <div><kbd>P</kbd> 标记/取消精选旗标</div>
                     <div><kbd>1–5 / 0</kbd> 星级挑片打分 / 清零</div>
                     <div><kbd>← / →</kbd> 切换上一张 / 下一张底片</div>
+                    <div><kbd>Ctrl + Shift + S</kbd> 选择性参数模块批量同步</div>
                     <div><kbd>Ctrl + S / O</kbd> 保存 / 打开 .lutfilmsproj 工程</div>
                     <div><kbd>Ctrl + ,</kbd> 打开/关闭首选项</div>
                     <div><kbd>Ctrl + Z / Y</kbd> 撤销 / 重做参数</div>
@@ -969,7 +976,23 @@ export const PreferencesModal: React.FC<PreferencesModalProps> = ({
                 <div className="cl-prefs-group">
                   <div className="cl-prefs-group-head">
                     <span className="cl-prefs-label">运行诊断日志</span>
-                    <div style={{ display: 'flex', gap: 8 }}>
+                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+                      {(
+                        [
+                          ['ALL', '全部'],
+                          ['WARNING', '警告+'],
+                          ['ERROR', '仅错误'],
+                        ] as const
+                      ).map(([lvlId, label]) => (
+                        <button
+                          key={lvlId}
+                          type="button"
+                          className={`cl-btn ${logLevelFilter === lvlId ? 'cl-btn-accent' : ''}`}
+                          onClick={() => setLogLevelFilter(lvlId)}
+                        >
+                          {label}
+                        </button>
+                      ))}
                       {serverLogFile && onRevealPathInOs && desktopInfo?.allowRevealInOs && (
                         <button
                           type="button"
@@ -979,6 +1002,34 @@ export const PreferencesModal: React.FC<PreferencesModalProps> = ({
                           定位日志
                         </button>
                       )}
+                      <button
+                        type="button"
+                        className="cl-btn"
+                        onClick={() => {
+                          void apiExportDiagnosticReport(true)
+                            .then((reportText) => {
+                              const blob = new Blob([reportText], {
+                                type: 'text/plain;charset=utf-8',
+                              });
+                              const url = URL.createObjectURL(blob);
+                              const a = document.createElement('a');
+                              a.href = url;
+                              a.download = `lutfilms-diagnostics-v${__APP_VERSION__}.log`;
+                              document.body.appendChild(a);
+                              a.click();
+                              a.remove();
+                              window.setTimeout(() => URL.revokeObjectURL(url), 1500);
+                              setStatusNote('已导出脱敏运行诊断日志包');
+                            })
+                            .catch((err) => {
+                              setErrNote(
+                                err instanceof Error ? err.message : '导出诊断日志包失败'
+                              );
+                            });
+                        }}
+                      >
+                        导出诊断包
+                      </button>
                       <button type="button" className="cl-btn" onClick={onRefreshLogs}>
                         刷新
                       </button>
@@ -990,21 +1041,43 @@ export const PreferencesModal: React.FC<PreferencesModalProps> = ({
                       </button>
                     </div>
                   </div>
-                  <p className="cl-prefs-hint">日志文件：{serverLogFile || '本地环形缓冲区'}</p>
-                  <div className="cl-prefs-log-box">
-                    {serverLogs.length === 0 && clientLogs.length === 0 ? (
-                      <div className="cl-log-empty">暂无运行日志</div>
-                    ) : (
-                      serverLogs.slice(0, 30).map((entry, i) => (
-                        <div key={`plog-${i}`} className={`cl-log-row lvl-${entry.level.toLowerCase()}`}>
-                          <span className="cl-log-ts">{entry.timestamp.split(' ')[1] || entry.timestamp}</span>
-                          <span className="cl-log-lvl">{entry.level}</span>
-                          <span className="cl-log-evt">{entry.event}</span>
-                          <span className="cl-log-msg">{entry.message}</span>
-                        </div>
-                      ))
-                    )}
-                  </div>
+                  <p className="cl-prefs-hint">
+                    日志文件：{serverLogFile || '本地环形缓冲区'}（已统一聚合前端 WebGL/UI 与后端管线事件）
+                  </p>
+                  {(() => {
+                    const mergedLogs = mergeDiagnosticLogs(
+                      clientLogs,
+                      serverLogs,
+                      logLevelFilter,
+                      80
+                    );
+                    return (
+                      <div className="cl-prefs-log-box">
+                        {mergedLogs.length === 0 ? (
+                          <div className="cl-log-empty">当前筛选条件下暂无运行日志</div>
+                        ) : (
+                          mergedLogs.map((entry, i) => (
+                            <div
+                              key={`plog-${entry.timestamp}-${i}`}
+                              className={`cl-log-row lvl-${entry.level.toLowerCase()}`}
+                            >
+                              <span className="cl-log-ts">
+                                {entry.timestamp.split(' ')[1] || entry.timestamp}
+                              </span>
+                              <span className="cl-log-lvl">{entry.level}</span>
+                              <span className="cl-log-evt">
+                                [{entry.source === 'client' ? 'UI' : 'SRV'}] {entry.event}
+                              </span>
+                              <span className="cl-log-msg">
+                                {entry.message}
+                                {entry.durationMs != null ? ` (${entry.durationMs}ms)` : ''}
+                              </span>
+                            </div>
+                          ))
+                        )}
+                      </div>
+                    );
+                  })()}
                 </div>
               </div>
             )}

@@ -18,6 +18,7 @@ export interface DualCompareStageProps {
   onChangeCandidateId: (id: string) => void;
   onSwapSelectAndCandidate: () => void;
   onAdoptCandidateAsSelect: (candidateId: string) => void;
+  onRequestUpgradePhoto?: (photo: PhotoAsset) => void;
   onTogglePick: (id: string) => void;
   onSetRating: (stars: number, id: string) => void;
   onClose: () => void;
@@ -191,6 +192,7 @@ export const DualCompareStage: React.FC<DualCompareStageProps> = ({
   onChangeCandidateId,
   onSwapSelectAndCandidate,
   onAdoptCandidateAsSelect,
+  onRequestUpgradePhoto,
   onTogglePick,
   onSetRating,
   onClose,
@@ -226,6 +228,22 @@ export const DualCompareStage: React.FC<DualCompareStageProps> = ({
     origA: { x: number; y: number };
     origB: { x: number; y: number };
   } | null>(null);
+
+  // Auto-upgrade folder workspace lazy 360px stubs to full 16-bit Linear P3 when inspected in Dual Compare
+  useEffect(() => {
+    if (!open || !onRequestUpgradePhoto) return;
+    if (selectPhoto?.isLazyStub && selectPhoto.filePath) {
+      onRequestUpgradePhoto(selectPhoto);
+    }
+    if (candidatePhoto?.isLazyStub && candidatePhoto.filePath) {
+      onRequestUpgradePhoto(candidatePhoto);
+    }
+  }, [
+    open,
+    selectPhoto,
+    candidatePhoto,
+    onRequestUpgradePhoto,
+  ]);
 
   // Render graded Photo A & Photo B via WebGL2
   useEffect(() => {
@@ -428,6 +446,11 @@ export const DualCompareStage: React.FC<DualCompareStageProps> = ({
               : tr(uiLanguage, 'B · 候选片 CANDIDATE', 'B · CANDIDATE')}
           </span>
           <span className="cl-cmp-filename">{photo.meta.filename}</span>
+          {photo.isLazyStub && (
+            <span className="cl-mono-xs" style={{ opacity: 0.72 }}>
+              {tr(uiLanguage, '16F 解码中...', 'Decoding 16F...')}
+            </span>
+          )}
           <span className="cl-cmp-exif">
             {[photo.meta.focalLength, photo.meta.aperture, photo.meta.shutterSpeed, photo.meta.iso]
               .filter(Boolean)
@@ -629,20 +652,25 @@ export const DualCompareStage: React.FC<DualCompareStageProps> = ({
               <canvas ref={canvasARef} className="cl-cmp-canvas" />
             </div>
 
-            {loupeActive && loupeNorm.visible && (
+            {loupeActive && (
               <div
                 className="cl-optical-loupe"
                 style={{
                   width: LOUPE_SIZE,
                   height: LOUPE_SIZE,
+                  opacity: loupeNorm.visible ? 1 : 0,
                   transform: `translate3d(${Math.round(loupePosA.left)}px, ${Math.round(loupePosA.top)}px, 0)`,
                 }}
-                onClick={onToggleLoupeMag}
               >
                 <canvas ref={loupeCanvasARef} className="cl-optical-loupe-cv" />
-                <div className="cl-optical-loupe-badge">
+                <button
+                  type="button"
+                  className="cl-optical-loupe-badge"
+                  onClick={onToggleLoupeMag}
+                  data-tooltip={tr(uiLanguage, '点击切换 200% / 400%', 'Click for 200% / 400%')}
+                >
                   A · {loupeMag * 100}%{lumaA ? ` · ${lumaA}` : ''}
-                </div>
+                </button>
               </div>
             )}
           </div>
@@ -673,20 +701,25 @@ export const DualCompareStage: React.FC<DualCompareStageProps> = ({
               <canvas ref={canvasBRef} className="cl-cmp-canvas" />
             </div>
 
-            {loupeActive && loupeNorm.visible && (
+            {loupeActive && (
               <div
                 className="cl-optical-loupe"
                 style={{
                   width: LOUPE_SIZE,
                   height: LOUPE_SIZE,
+                  opacity: loupeNorm.visible ? 1 : 0,
                   transform: `translate3d(${Math.round(loupePosB.left)}px, ${Math.round(loupePosB.top)}px, 0)`,
                 }}
-                onClick={onToggleLoupeMag}
               >
                 <canvas ref={loupeCanvasBRef} className="cl-optical-loupe-cv" />
-                <div className="cl-optical-loupe-badge">
+                <button
+                  type="button"
+                  className="cl-optical-loupe-badge"
+                  onClick={onToggleLoupeMag}
+                  data-tooltip={tr(uiLanguage, '点击切换 200% / 400%', 'Click for 200% / 400%')}
+                >
                   B · {loupeMag * 100}%{lumaB ? ` · ${lumaB}` : ''}
-                </div>
+                </button>
               </div>
             )}
           </div>

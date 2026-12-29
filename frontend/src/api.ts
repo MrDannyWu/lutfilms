@@ -208,8 +208,10 @@ export async function apiEncodeMasterWithMetadata(
 }
 
 export interface DiagnosticLogRecord {
+  seq?: number;
   timestamp: string;
   level: string;
+  source?: string;
   logger?: string;
   event: string;
   durationMs?: number | null;
@@ -217,17 +219,35 @@ export interface DiagnosticLogRecord {
   context?: Record<string, unknown>;
 }
 
+export interface DiagnosticLogSummary {
+  totalBuffered: number;
+  capacity: number;
+  infoCount: number;
+  warningCount: number;
+  errorCount: number;
+  lastError?: { timestamp: string; event: string; message: string } | null;
+}
+
 export interface ServerLogsResponse {
   logFile: string;
+  summary?: DiagnosticLogSummary;
   entries: DiagnosticLogRecord[];
 }
 
-export async function apiFetchServerLogs(limit = 80): Promise<ServerLogsResponse> {
+export async function apiFetchServerLogs(limit = 120): Promise<ServerLogsResponse> {
   const res = await fetch(`/api/logs?limit=${limit}`);
   if (!res.ok) {
     throw new Error('读取服务端诊断日志失败');
   }
   return res.json() as Promise<ServerLogsResponse>;
+}
+
+export async function apiExportDiagnosticReport(redact = true): Promise<string> {
+  const res = await fetch(`/api/logs/export?limit=300&redact=${redact ? 'true' : 'false'}`);
+  if (!res.ok) {
+    throw new Error('导出诊断日志报告失败');
+  }
+  return res.text();
 }
 
 export interface SpectralCatalogFilm {

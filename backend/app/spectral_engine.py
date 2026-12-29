@@ -563,53 +563,89 @@ def get_spectral_catalog() -> dict[str, Any]:
 
 
 def _srgb_to_linear_vec(srgb: np.ndarray) -> np.ndarray:
-    return np.where(srgb <= 0.04045, srgb / 12.92, np.power((srgb + 0.055) / 1.055, 2.4)).astype(np.float32)
+    s = np.asarray(srgb, dtype=np.float32)
+    return np.where(
+        s <= np.float32(0.04045),
+        s * np.float32(1.0 / 12.92),
+        np.power((s + np.float32(0.055)) * np.float32(1.0 / 1.055), np.float32(2.4)),
+    ).astype(np.float32, copy=False)
 
 
 def _linear_to_srgb_vec(lin: np.ndarray) -> np.ndarray:
-    c = np.clip(lin, 0.0, 1.0)
-    return np.where(c <= 0.0031308, c * 12.92, 1.055 * np.power(np.maximum(c, 1e-8), 1.0 / 2.4) - 0.055).astype(np.float32)
+    c = np.clip(np.asarray(lin, dtype=np.float32), np.float32(0.0), np.float32(1.0))
+    return np.where(
+        c <= np.float32(0.0031308),
+        c * np.float32(12.92),
+        np.float32(1.055) * np.power(np.maximum(c, np.float32(1e-8)), np.float32(1.0 / 2.4)) - np.float32(0.055),
+    ).astype(np.float32, copy=False)
+
+
+_LN10_F32 = np.float32(2.302585092994046)
+_SPEC_SRGB_TO_LMS_T = np.array(
+    [
+        [0.4122214708, 0.5363325363, 0.0514459929],
+        [0.2119034982, 0.6806995451, 0.1073969566],
+        [0.0883024619, 0.2817188376, 0.6299787005],
+    ],
+    dtype=np.float32,
+).T.copy()
+_SPEC_CBRT_LMS_TO_OKLAB_T = np.array(
+    [
+        [0.2104542553, 0.7936177850, -0.0040720468],
+        [1.9779984951, -2.4285922050, 0.4505937099],
+        [0.0259040371, 0.7827717662, -0.8086757660],
+    ],
+    dtype=np.float32,
+).T.copy()
+_SPEC_OKLAB_TO_CBRT_LMS_T = np.array(
+    [
+        [1.0, +0.3963377774, +0.2158037573],
+        [1.0, -0.1055613458, -0.0638541728],
+        [1.0, -0.0894841775, -1.2914855480],
+    ],
+    dtype=np.float32,
+).T.copy()
+_SPEC_LMS_TO_SRGB_T = np.array(
+    [
+        [+4.0767416621, -3.3077115913, +0.2309699292],
+        [-1.2684380046, +2.6097574011, -0.3413193965],
+        [-0.0041960863, -0.7034186147, +1.7076147010],
+    ],
+    dtype=np.float32,
+).T.copy()
 
 
 def _soft_oklch_gamut_map(lin_srgb: np.ndarray) -> np.ndarray:
     """Hue-preserving perceptual gamut mapping in OKLCH (prevents harsh RGB channel clipping)."""
-    l_lms = np.maximum(0.0, 0.4122214708 * lin_srgb[:, 0] + 0.5363325363 * lin_srgb[:, 1] + 0.0514459929 * lin_srgb[:, 2])
-    m_lms = np.maximum(0.0, 0.2119034982 * lin_srgb[:, 0] + 0.6806995451 * lin_srgb[:, 1] + 0.1073969566 * lin_srgb[:, 2])
-    s_lms = np.maximum(0.0, 0.0883024619 * lin_srgb[:, 0] + 0.2817188376 * lin_srgb[:, 1] + 0.6299787005 * lin_srgb[:, 2])
+    lms = np.maximum(np.float32(0.0), np.asarray(lin_srgb, dtype=np.float32) @ _SPEC_SRGB_TO_LMS_T)
+    lab = np.cbrt(lms) @ _SPEC_CBRT_LMS_TO_OKLAB_T
 
-    l_ = np.cbrt(l_lms)
-    m_ = np.cbrt(m_lms)
-    s_ = np.cbrt(s_lms)
-
-    L = np.clip(0.2104542553 * l_ + 0.7936177850 * m_ - 0.0040720468 * s_, 0.0, 1.0)
-    a = 1.9779984951 * l_ - 2.4285922050 * m_ + 0.4505937099 * s_
-    b = 0.0259040371 * l_ + 0.7827717662 * m_ - 0.8086757660 * s_
+    L = np.clip(lab[:, 0], np.float32(0.0), np.float32(1.0))
+    a = lab[:, 1]
+    b = lab[:, 2]
 
     # Compress extreme chroma gracefully near pure white and pure black just like CAM16-UCS / OKLCH
-    c = np.hypot(a, b)
-    c_limit = 0.31 * np.sin(np.pi * np.clip(L, 0.01, 0.99)) + 0.02
-    c_compressed = np.where(c > c_limit * 0.75, c_limit * 0.75 + 0.25 * c_limit * np.tanh((c - c_limit * 0.75) / (0.25 * c_limit)), c)
-    scale = c_compressed / np.maximum(c, 1e-7)
-    a *= scale
-    b *= scale
+    c = np.sqrt(a * a + b * b)
+    c_limit = np.float32(0.31) * np.sin(np.float32(np.pi) * np.clip(L, np.float32(0.01), np.float32(0.99))) + np.float32(0.02)
+    c_knee = c_limit * np.float32(0.75)
+    c_span = c_limit * np.float32(0.25)
+    c_compressed = np.where(c > c_knee, c_knee + c_span * np.tanh((c - c_knee) / c_span), c)
+    scale = c_compressed / np.maximum(c, np.float32(1e-7))
 
-    lo_ = L + 0.3963377774 * a + 0.2158037573 * b
-    mo_ = L - 0.1055613458 * a - 0.0638541728 * b
-    so_ = L - 0.0894841775 * a - 1.2914855480 * b
+    lab[:, 0] = L
+    lab[:, 1] = a * scale
+    lab[:, 2] = b * scale
 
-    ll = np.maximum(0.0, lo_ * lo_ * lo_)
-    mm = np.maximum(0.0, mo_ * mo_ * mo_)
-    ss = np.maximum(0.0, so_ * so_ * so_)
-
-    r = +4.0767416621 * ll - 3.3077115913 * mm + 0.2309699292 * ss
-    g = -1.2684380046 * ll + 2.6097574011 * mm - 0.3413193965 * ss
-    bl = -0.0041960863 * ll - 0.7034186147 * mm + 1.7076147010 * ss
-    out = np.stack([r, g, bl], axis=-1)
+    lms_out_cbrt = lab @ _SPEC_OKLAB_TO_CBRT_LMS_T
+    lms_out = np.maximum(np.float32(0.0), lms_out_cbrt * lms_out_cbrt * lms_out_cbrt)
+    out = lms_out @ _SPEC_LMS_TO_SRGB_T
 
     # Final soft-knee ceiling in [0, 1]
-    over = np.maximum(0.0, out - 0.92)
-    out = np.where(out > 0.92, 0.92 + 0.08 * (over / (0.08 + over)), out)
-    return np.clip(out, 0.0, 1.0).astype(np.float32)
+    knee = np.float32(0.92)
+    span = np.float32(0.08)
+    over = np.maximum(np.float32(0.0), out - knee)
+    out = np.where(out > knee, knee + span * (over / (span + over)), out)
+    return np.clip(out, np.float32(0.0), np.float32(1.0))
 
 
 def _build_lattice_srgb(size: int = 33) -> np.ndarray:
@@ -680,39 +716,39 @@ def _cached_solve_lut33(
         pan = (0.30 * raw_exp[:, 0] + 0.56 * raw_exp[:, 1] + 0.14 * raw_exp[:, 2])[:, None]
         raw_exp = np.repeat(pan, 3, axis=1)
 
-    log_h = np.log10(np.maximum(raw_exp, 1e-5) / 0.184)  # 0.0 at 18% mid-gray!
+    log_h = np.log10(np.maximum(raw_exp, np.float32(1e-5)) * np.float32(1.0 / 0.184))  # 0.0 at 18% mid-gray!
 
     # 2. Chemical Development Process Modifiers (C-41 / ECN-2 / E-6 / Push / Pull)
     gamma = np.array(film.gamma_rgb, dtype=np.float32)
     d_fog = np.zeros(3, dtype=np.float32)
-    dir_scale = 1.0
+    dir_scale = np.float32(1.0)
 
     if process == "ecn2":
-        gamma *= 0.84
-        dir_scale = 0.88
+        gamma *= np.float32(0.84)
+        dir_scale = np.float32(0.88)
     elif process == "push1":
         # Top blue/green layers develop faster than bottom red layer -> authentic C-41 push crossover!
         gamma *= np.array([1.14, 1.19, 1.21], dtype=np.float32)
         d_fog += np.array([0.02, 0.035, 0.045], dtype=np.float32)
-        dir_scale = 1.12
+        dir_scale = np.float32(1.12)
     elif process == "push2":
         gamma *= np.array([1.28, 1.36, 1.40], dtype=np.float32)
         d_fog += np.array([0.05, 0.08, 0.10], dtype=np.float32)
-        dir_scale = 1.22
+        dir_scale = np.float32(1.22)
     elif process == "pull1":
         gamma *= np.array([0.86, 0.85, 0.84], dtype=np.float32)
-        dir_scale = 0.85
+        dir_scale = np.float32(0.85)
     elif process == "e6" and film.kind == "negative":
         # Cross-processing C-41 negative in E-6 reversal bath!
         gamma *= np.array([1.32, 1.38, 1.25], dtype=np.float32)
         d_fog += np.array([-0.04, 0.03, 0.08], dtype=np.float32)
 
     # Sensitometric H-D Sigmoidal Characteristic Curve (smooth toe + shoulder mapped over display-referred [0,1] lattice)
-    shoulder_k = 1.65 + film.shoulder * 1.40
-    toe_k = 1.75 + film.toe * 1.30
-    pos_h = np.maximum(0.0, log_h) * 1.85
-    neg_h = np.minimum(0.0, log_h) * 1.05
-    shaped_h = (pos_h / (1.0 + pos_h / shoulder_k)) + (neg_h / (1.0 - neg_h / toe_k))
+    shoulder_k = np.float32(1.65 + film.shoulder * 1.40)
+    toe_k = np.float32(1.75 + film.toe * 1.30)
+    pos_h = np.maximum(np.float32(0.0), log_h) * np.float32(1.85)
+    neg_h = np.minimum(np.float32(0.0), log_h) * np.float32(1.05)
+    shaped_h = (pos_h / (np.float32(1.0) + pos_h / shoulder_k)) + (neg_h / (np.float32(1.0) - neg_h / toe_k))
 
     # Inter-layer Chemical DIR Coupler Inhibition around mid-gray density
     dir_mat = np.eye(3, dtype=np.float32) + (np.array(film.dir_matrix, dtype=np.float32) - np.eye(3, dtype=np.float32)) * dir_scale
@@ -721,27 +757,38 @@ def _cached_solve_lut33(
     is_direct_slide = (film.kind == "slide") or (process == "e6" and film.kind == "negative")
     if is_direct_slide:
         # Slide reversal: high exposure -> low dye density (crisp D-min highlights & deep Velvia D-max blacks)!
-        cmy_density = np.clip(0.74 - coupled_h * 1.55 + d_fog[None, :], 0.02, 3.35)
+        cmy_density = np.clip(
+            np.float32(0.74) - coupled_h * np.float32(1.55) + d_fog[None, :],
+            np.float32(0.02),
+            np.float32(3.35),
+        )
     else:
         # Negative emulsion: high exposure -> high dye density!
-        cmy_density = np.clip(0.92 + coupled_h * 1.34 + d_fog[None, :], 0.04, 3.15)
+        cmy_density = np.clip(
+            np.float32(0.92) + coupled_h * np.float32(1.34) + d_fog[None, :],
+            np.float32(0.04),
+            np.float32(3.15),
+        )
 
-    # 3. Beer-Lambert 81-Band Negative/Slide Transmittance T(λ) = 10^(-D(λ))
-    mask_spec = ORANGE_MASK_BASE * (film.orange_mask_strength if not is_direct_slide else 0.0)
-    d_spectral = mask_spec[None, :] + (cmy_density @ DYE_NEG_MATRIX)  # (35938, 81)
+    # 3. Beer-Lambert 81-Band Negative/Slide Transmittance T(λ) = 10^(-D(λ)) = exp(-ln(10) * D(λ)) in pure float32
+    mask_spec = ORANGE_MASK_BASE * np.float32(film.orange_mask_strength if not is_direct_slide else 0.0)
+    d_spectral = mask_spec[None, :] + (cmy_density @ DYE_NEG_MATRIX)  # (35938, 81) float32
 
     if bleach_amt > 0.005 and film.kind != "bw":
         # Retained metallic silver absorbs broadband across all 81 wavelengths!
         d_silver = np.mean(cmy_density, axis=-1, keepdims=True)
-        d_spectral = d_spectral * (1.0 - 0.32 * bleach_amt) + d_silver * (0.68 * bleach_amt)
+        d_spectral = d_spectral * np.float32(1.0 - 0.32 * bleach_amt) + d_silver * np.float32(0.68 * bleach_amt)
 
-    t_film = np.power(10.0, -np.clip(d_spectral, 0.0, 4.2)).astype(np.float32)  # (35938, 81)
+    t_film = np.exp(-_LN10_F32 * np.clip(d_spectral, np.float32(0.0), np.float32(4.2)))  # (35938, 81) float32
 
     # Enlarger Dichroic Y/M/C Filter Head transmittance F_ymc(λ)
-    # Positive dial adds dichroic filtration; allow bidirectional +/- offsets around auto-neutral gray balance
-    ymc_delta_od = fy * 0.42 * FILTER_YELLOW_SPD + fm * 0.42 * FILTER_MAGENTA_SPD + fc * 0.42 * FILTER_CYAN_SPD
-    f_ymc = np.power(10.0, -ymc_delta_od).astype(np.float32)  # (81,)
-    exp_factor = float(np.power(2.0, -enl_exp * 0.85 if not is_direct_slide else enl_exp * 0.85))
+    ymc_delta_od = (
+        np.float32(fy * 0.42) * FILTER_YELLOW_SPD
+        + np.float32(fm * 0.42) * FILTER_MAGENTA_SPD
+        + np.float32(fc * 0.42) * FILTER_CYAN_SPD
+    )
+    f_ymc = np.exp(-_LN10_F32 * ymc_delta_od)  # (81,) float32
+    exp_factor = np.float32(np.power(2.0, -enl_exp * 0.85 if not is_direct_slide else enl_exp * 0.85))
 
     # 4. Print Paper / Cine 2383 Print / Lab Scanner Stage
     if is_direct_slide and print_medium == "clean_scan":
@@ -770,21 +817,24 @@ def _cached_solve_lut33(
 
         t_scanned = (t_film * f_ymc[None, :]) @ s_sens  # (35938, 3)
         # Auto-calibrate scanner RGB gains on the 18% mid-gray patch (at neutral Y=M=C=0) so orange mask is cleanly inverted!
-        t_gray0 = (t_film[-1] @ s_sens)
-        rel_t = (t_scanned[:-1] / np.maximum(t_gray0[None, :], 1e-6)) * exp_factor
+        t_gray0 = t_film[-1] @ s_sens
+        rel_t = (t_scanned[:-1] / np.maximum(t_gray0[None, :], np.float32(1e-6))) * exp_factor
         if is_direct_slide:
-            lin_scan = 0.184 * np.power(np.maximum(rel_t, 1e-5), 1.05)
+            lin_scan = np.float32(0.184) * np.power(np.maximum(rel_t, np.float32(1e-5)), np.float32(1.05))
         else:
             # Negative optical density inversion: T_rel < 1 (bright scene) -> > 0.184 linear output
-            d_rel = -np.log10(np.maximum(rel_t, 1e-5))
+            d_rel = -np.log10(np.maximum(rel_t, np.float32(1e-5)))
             sig = d_rel * scan_gamma[None, :]
-            # Asymmetric print-like highlight shoulder & rich shadow density in scanner LUT
-            exp_curve = np.where(sig >= 0.0, sig / (1.0 + 0.36 * sig), sig * 1.18)
-            lin_scan = 0.184 * np.power(10.0, exp_curve)
+            exp_curve = np.where(
+                sig >= np.float32(0.0),
+                sig / (np.float32(1.0) + np.float32(0.36) * sig),
+                sig * np.float32(1.18),
+            )
+            lin_scan = np.float32(0.184) * np.exp(_LN10_F32 * exp_curve)
             if pre_flash > 0.001:
-                lin_scan = lin_scan / (1.0 + pre_flash * 2.2 * lin_scan)
+                lin_scan = lin_scan / (np.float32(1.0) + np.float32(pre_flash * 2.2) * lin_scan)
 
-        lin_out = lin_scan * paper_tint[None, :] * dmax_ceil
+        lin_out = lin_scan * paper_tint[None, :] * np.float32(dmax_ceil)
     else:
         # Authentic Two-Stage Optical Enlarger -> RA-4 Print Paper / Kodak 2383 Print Stock!
         if print_medium == "kodak_endura":
@@ -813,29 +863,33 @@ def _cached_solve_lut33(
         enl_beam = t_film * ILLUM_ENLARGER_3100[None, :]  # (35938, 81)
         # Auto-neutralize enlarger colorhead on 18% mid-gray negative frame (before user YMC creative offsets)
         e_gray0 = enl_beam[-1] @ p_sens  # (3,)
-        e_paper = ((enl_beam[:-1] * f_ymc[None, :]) @ p_sens) / np.maximum(e_gray0[None, :], 1e-6)
-        e_paper = e_paper * exp_factor + pre_flash * 0.45
+        e_paper = ((enl_beam[:-1] * f_ymc[None, :]) @ p_sens) / np.maximum(e_gray0[None, :], np.float32(1e-6))
+        e_paper = e_paper * exp_factor + np.float32(pre_flash * 0.45)
 
         if is_direct_slide:
-            # Printing a slide onto RA-4 requires reversing exposure direction (internegative / Cibachrome)
-            log_ep = -np.log10(np.maximum(e_paper, 1e-5))
+            log_ep = -np.log10(np.maximum(e_paper, np.float32(1e-5)))
         else:
-            # High scene light -> dark negative -> low e_paper -> low paper dye -> bright print!
-            log_ep = np.log10(np.maximum(e_paper, 1e-5))
+            log_ep = np.log10(np.maximum(e_paper, np.float32(1e-5)))
 
-        # Sigmoidal RA-4 / 2383 Print H-D Curve centered so log_ep=0 (18% gray) yields optical density ~0.72 (~18.4% reflectance)
+        # Sigmoidal RA-4 / 2383 Print H-D Curve centered so log_ep=0 (18% gray) yields optical density ~0.72
         x_hd = log_ep * p_gamma[None, :]
-        d_paper_cmy = 0.72 + (p_dmax - 0.72) * np.tanh(np.maximum(0.0, x_hd) * 0.90) + 0.70 * np.tanh(np.minimum(0.0, x_hd) * 1.18)
-        d_paper_cmy = np.clip(d_paper_cmy, 0.015, p_dmax)
+        d_paper_cmy = (
+            np.float32(0.72)
+            + np.float32(p_dmax - 0.72) * np.tanh(np.maximum(np.float32(0.0), x_hd) * np.float32(0.90))
+            + np.float32(0.70) * np.tanh(np.minimum(np.float32(0.0), x_hd) * np.float32(1.18))
+        )
+        d_paper_cmy = np.clip(d_paper_cmy, np.float32(0.015), np.float32(p_dmax))
 
-        # Solve exact 3x3 CIE XYZ D65 colorimetric dye balance so equal CMY [D,D,D] yields neutral optical density D across X, Y, Z!
-        w_xyz_norm = (ILLUM_D65[:, None] * CIE1931_CMF) / np.maximum(np.sum(ILLUM_D65[:, None] * CIE1931_CMF, axis=0, keepdims=True), 1e-6)
+        # Solve exact 3x3 CIE XYZ D65 colorimetric dye balance so equal CMY [D,D,D] yields neutral optical density D
+        w_xyz_norm = (ILLUM_D65[:, None] * CIE1931_CMF) / np.maximum(
+            np.sum(ILLUM_D65[:, None] * CIE1931_CMF, axis=0, keepdims=True), np.float32(1e-6)
+        )
         m_dye_xyz = sub_dye @ w_xyz_norm  # (3, 3)
         dye_gains = np.linalg.solve(m_dye_xyz.T, np.ones(3, dtype=np.float32)).astype(np.float32)
-        sub_dye_bal = sub_dye * np.clip(dye_gains[:, None], 0.15, 4.0)
+        sub_dye_bal = sub_dye * np.clip(dye_gains[:, None], np.float32(0.15), np.float32(4.0))
 
-        d_print_spec = p_base[None, :] + (d_paper_cmy @ sub_dye_bal)  # (35937, 81)
-        r_print_spec = np.power(10.0, -np.clip(d_print_spec, 0.0, 4.0)).astype(np.float32)
+        d_print_spec = p_base[None, :] + (d_paper_cmy @ sub_dye_bal)  # (35937, 81) float32
+        r_print_spec = np.exp(-_LN10_F32 * np.clip(d_print_spec, np.float32(0.0), np.float32(4.0)))
         lin_out = r_print_spec @ OBSERVER_D65_TO_SRGB
 
     if film.kind == "bw":

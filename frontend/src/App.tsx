@@ -37,7 +37,13 @@ import {
   type SpectralCatalogResponse,
   loadImageElement,
 } from './api';
-import { clearClientLogs, getClientLogs, recordClientLog } from './logger';
+import {
+  clearClientLogs,
+  getClientLogs,
+  installGlobalClientErrorHandlers,
+  mergeDiagnosticLogs,
+  recordClientLog,
+} from './logger';
 import {
   BRAND_TAB_I18N,
   INSPECTOR_TAB_I18N,
@@ -816,6 +822,8 @@ export const App: React.FC = () => {
   const [sessionSavedAt, setSessionSavedAt] = useState<string>('');
   const sessionBootstrappedRef = useRef<boolean>(false);
   const inflightLazyMapRef = useRef<Map<string, Promise<PhotoAsset | null>>>(new Map());
+  const lastScopeReadTsRef = useRef<number>(0);
+  const trailingScopeTimerRef = useRef<number | null>(null);
 
   // 81-Band Spectral Darkroom state & live LUT cache
   const [spectralCatalog, setSpectralCatalog] = useState<SpectralCatalogResponse>(DEFAULT_SPECTRAL_CATALOG);
@@ -927,21 +935,6 @@ export const App: React.FC = () => {
       // ignore
     }
   }, [savedPresets]);
-
-  // Hydrate persistent external .cube 3D LUT vault from IndexedDB on launch
-  useEffect(() => {
-    let alive = true;
-    loadAllCustomLutsFromVault()
-      .then((vaultMap) => {
-        if (alive && Object.keys(vaultMap).length > 0) {
-          setCustomLuts((prev) => ({ ...vaultMap, ...prev }));
-        }
-      })
-      .catch(() => {});
-    return () => {
-      alive = false;
-    };
-  }, []);
 
   // Load custom stamp HTMLImageElement whenever customStampUrl changes
   useEffect(() => {
@@ -1464,8 +1457,22 @@ export const App: React.FC = () => {
 
   // Initialize WebGL2 engine + load preferences + desktop runtime info + restore persisted session
   useEffect(() => {
+    installGlobalClientErrorHandlers();
+    let glCanvas: HTMLCanvasElement | null = null;
+    const onContextLost = (ev: Event) => {
+      ev.preventDefault();
+      recordClientLog('ERROR', 'webgl_context_lost', 'WebGL2 硬件加速上下文丢失，等待驱动恢复');
+    };
+    const onContextRestored = () => {
+      recordClientLog('WARNING', 'webgl_context_restored', 'WebGL2 硬件加速上下文已由显卡驱动恢复');
+    };
+
     try {
-      glEngineRef.current = new ChromaWebGLEngine();
+      const eng = new ChromaWebGLEngine();
+      glEngineRef.current = eng;
+      glCanvas = eng.getCanvas();
+      glCanvas.addEventListener('webglcontextlost', onContextLost);
+      glCanvas.addEventListener('webglcontextrestored', onContextRestored);
       recordClientLog('INFO', 'webgl_init', 'WebGL2 RGBA16F 线性宽色域引擎初始化完成');
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'WebGL2 初始化失败';
@@ -1478,8 +1485,19 @@ export const App: React.FC = () => {
       let loadedSettings = DEFAULT_APP_SETTINGS;
       let bootSession: { hasSession: boolean; mode?: 'folder' | 'quick'; session?: PersistedSessionPayload } | null =
         null;
-      try {
-        const boot = await apiFetchBootstrap();
+      const [bootOutcome, vaultOutcome] = await Promise.allSettled([
+        apiFetchBootstrap(),
+        loadAllCustomLutsFromVault(),
+      ]);
+      if (
+        !cancelled &&
+        vaultOutcome.status === 'fulfilled' &&
+        Object.keys(vaultOutcome.value).length > 0
+      ) {
+        setCustomLuts((prev) => ({ ...vaultOutcome.value, ...prev }));
+      }
+      if (bootOutcome.status === 'fulfilled') {
+        const boot = bootOutcome.value;
         if (!cancelled) {
           loadedSettings = boot.settings;
           if (boot.desktopInfo) {
@@ -1499,7 +1517,7 @@ export const App: React.FC = () => {
           setAutoNormalizeOnImport(boot.settings.autoNormalizeOnImport);
           setSurround(backdropToSurround(boot.settings.canvasBackdrop));
         }
-      } catch {
+      } else {
         try {
           const bundle = await apiFetchSettings();
           if (!cancelled) {
@@ -1634,6 +1652,10 @@ export const App: React.FC = () => {
 
     return () => {
       cancelled = true;
+      if (glCanvas) {
+        glCanvas.removeEventListener('webglcontextlost', onContextLost);
+        glCanvas.removeEventListener('webglcontextrestored', onContextRestored);
+      }
       glEngineRef.current?.dispose();
       glEngineRef.current = null;
       partnerEngineRef.current?.dispose();
@@ -2641,8 +2663,29 @@ export const App: React.FC = () => {
         }
       );
 
-      const hist = engine.computeLiveHistogram();
-      setLiveHist(hist);
+      const nowPerf = typeof performance !== 'undefined' ? performance.now() : Date.now();
+      const scopeElapsed = nowPerf - lastScopeReadTsRef.current;
+      if (trailingScopeTimerRef.current !== null) {
+        window.clearTimeout(trailingScopeTimerRef.current);
+        trailingScopeTimerRef.current = null;
+      }
+      if (scopeElapsed >= 44) {
+        lastScopeReadTsRef.current = nowPerf;
+        setLiveHist(engine.computeLiveHistogram());
+      } else if (!wantFalseColor) {
+        trailingScopeTimerRef.current = window.setTimeout(() => {
+          trailingScopeTimerRef.current = null;
+          const eng = glEngineRef.current;
+          if (eng) {
+            lastScopeReadTsRef.current =
+              typeof performance !== 'undefined' ? performance.now() : Date.now();
+            setLiveHist(eng.computeLiveHistogram());
+          }
+        }, 52);
+      } else if (scopeElapsed >= 24) {
+        lastScopeReadTsRef.current = nowPerf;
+        setLiveHist(engine.computeLiveHistogram());
+      }
 
       if (wantFalseColor) {
         engine.render(
@@ -2726,12 +2769,20 @@ export const App: React.FC = () => {
           const pMax = isGridMulti ? 960 : 1280;
 
           for (const peer of targetsToGrade) {
+            if (peer.isLazyStub && peer.filePath) {
+              void upgradeLazyPhotoAsset(peer, autoNormalizeOnImport, appSettings.previewMaxEdge);
+            }
             const piw = peer.imageElement.naturalWidth;
             const pih = peer.imageElement.naturalHeight;
             const ps = Math.min(1, pMax / Math.max(piw, pih));
             const pw = Math.max(1, Math.round(piw * ps));
             const ph = Math.max(1, Math.round(pih * ps));
-            pEng.setImage(peer.imageElement, pw, ph);
+            const peerSpots = peer.recipe.spotHeals ?? [];
+            const peerSrc =
+              peerSpots.length > 0
+                ? applySpotHealsToCanvas2D(peer.imageElement, pw, ph, peerSpots)
+                : peer.imageElement;
+            pEng.setImage(peerSrc, pw, ph);
             pEng.uploadSpatialMask(peer.spatialMaskCanvas);
             pEng.uploadDodgeBurnMask(peer.dodgeBurnCanvas);
             pEng.uploadLocalBrushMasks(
@@ -4989,7 +5040,32 @@ export const App: React.FC = () => {
         const ps = Math.min(1, peerCap / Math.max(piw, pih));
         const pw = Math.max(1, Math.round(piw * ps));
         const ph = Math.max(1, Math.round(pih * ps));
-        exportEngine.setImage(peer.imageElement, pw, ph);
+        const peerSpots = peer.recipe.spotHeals ?? [];
+        if (
+          peer.linearP3Float16 &&
+          Math.max(peer.linearP3Float16.width, peer.linearP3Float16.height) <= peerCap
+        ) {
+          const pBuf =
+            peerSpots.length > 0
+              ? applySpotHealsToFloat16P3(
+                  peer.linearP3Float16.data,
+                  peer.linearP3Float16.width,
+                  peer.linearP3Float16.height,
+                  peerSpots
+                )
+              : peer.linearP3Float16.data;
+          exportEngine.setImageFloat16P3(
+            pBuf,
+            peer.linearP3Float16.width,
+            peer.linearP3Float16.height
+          );
+        } else {
+          const peerSrc =
+            peerSpots.length > 0
+              ? applySpotHealsToCanvas2D(peer.imageElement, pw, ph, peerSpots)
+              : peer.imageElement;
+          exportEngine.setImage(peerSrc, pw, ph);
+        }
         exportEngine.uploadSpatialMask(peer.spatialMaskCanvas);
         exportEngine.uploadDodgeBurnMask(peer.dodgeBurnCanvas);
         exportEngine.uploadLocalBrushMasks(
@@ -6379,11 +6455,13 @@ export const App: React.FC = () => {
             </div>
           </div>
           <div className="cl-log-list">
-            {[...getClientLogs(), ...serverLogs].slice(0, 80).map((item, idx) => (
+            {mergeDiagnosticLogs(getClientLogs(), serverLogs, 'ALL', 100).map((item, idx) => (
               <div key={`${item.timestamp}-${idx}`} className={`cl-log-row lvl-${item.level.toLowerCase()}`}>
                 <span className="cl-log-ts">{item.timestamp}</span>
                 <span className="cl-log-lvl">{item.level}</span>
-                <span className="cl-log-evt">{item.event}</span>
+                <span className="cl-log-evt">
+                  [{item.source === 'client' ? 'UI' : 'SRV'}] {item.event}
+                </span>
                 <span className="cl-log-msg">
                   {item.message}
                   {item.durationMs != null ? ` (${item.durationMs}ms)` : ''}
@@ -12205,6 +12283,11 @@ export const App: React.FC = () => {
         onAdoptCandidateAsSelect={(candId) => {
           setActivePhotoId(candId);
           setDualCompareOpen(false);
+        }}
+        onRequestUpgradePhoto={(photo) => {
+          if (photo.isLazyStub && photo.filePath) {
+            void upgradeLazyPhotoAsset(photo, autoNormalizeOnImport, appSettings.previewMaxEdge);
+          }
         }}
         onTogglePick={(id) => togglePhotoPick(id)}
         onSetRating={(stars, id) => setPhotoRating(stars, id)}

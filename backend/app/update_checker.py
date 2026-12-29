@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import os
 import re
+import sys
 import time
 import urllib.error
 import urllib.request
@@ -159,13 +160,28 @@ def _normalize_remote_payload(raw: dict[str, Any], source_url: str) -> dict[str,
         dl_url = html_url
         assets = raw.get("assets")
         if isinstance(assets, list):
+            is_mac = sys.platform == "darwin"
+            preferred_exts = (".dmg", ".pkg") if is_mac else (".exe", ".msi")
+            matched = ""
+            fallback_zip = ""
             for asset in assets:
                 if isinstance(asset, dict):
                     burl = str(asset.get("browser_download_url") or "").strip()
                     name_low = str(asset.get("name") or "").lower()
-                    if burl and (name_low.endswith(".exe") or name_low.endswith(".zip") or name_low.endswith(".msi")):
-                        dl_url = burl
+                    if not burl:
+                        continue
+                    if name_low.endswith(preferred_exts):
+                        matched = burl
                         break
+                    if name_low.endswith(".zip") and not fallback_zip:
+                        if is_mac and ("mac" in name_low or "darwin" in name_low or "osx" in name_low):
+                            fallback_zip = burl
+                        elif not is_mac and "mac" not in name_low and "darwin" not in name_low:
+                            fallback_zip = burl
+            if matched:
+                dl_url = matched
+            elif fallback_zip:
+                dl_url = fallback_zip
         pub_raw = str(raw.get("published_at") or "").strip()
         return {
             "version": ver,

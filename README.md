@@ -41,7 +41,7 @@
   - **九宫格个人透明签名水印**：支持在纯净无框裸片及全部 34 款画框内画幅的九宫格任意方位压印透明 PNG/SVG 手写签名或朱砂篆印（含智能反色墨水与新导入底片自动套用记忆）。
 - **Apache-2.0 全功能免费开源架构与跨平台独立桌面客户端（`v2.6`）**：
   - **100% 开源全功能免费开放**：基于 `Apache-2.0` 开源协议完整开放全部 16F RAW 直解、81λ 光谱乳剂与迫冲药水库、8 层局部蒙版、`6400px` 无损 PNG/TIFF 与 300 DPI 画册 PDF 导出，无任何订阅锁、云端上传或激活码门禁；
-  - **Windows `.exe` / macOS `.dmg` 纯原生独立桌面架构**：提供无控制台黑框的纯原生独立桌面客户端（`dist/LUTFILMS/LUTFILMS.exe` / `启动桌面版.bat`）、单文件图形安装向导（`LUTFILMS_Setup_v2.6.0_x64.exe`）与 `Tauri v2` 原生 Sidecar 壳层（`desktop/src-tauri/`），支持单实例唤醒、原生系统「另存为」对话框、导出后一键定位成片、首次启动 30 秒聚光灯交互引导，以及便携式 **`.lutfilmsproj` 潜影工程归档**（`Ctrl+S / Ctrl+O` 或拖入画布秒级还原整套多图调色与手绘蒙版，兼容旧版 `.actinorproj`）。
+  - **Windows `.exe` / macOS `.dmg` 纯原生独立桌面架构**：提供无控制台黑框的纯原生独立桌面客户端（`dist/LUTFILMS/LUTFILMS.exe` / `启动桌面版.bat`）、单文件图形安装向导（`LUTFILMS_Setup_v2.6.1_x64.exe`）与 `Tauri v2` 原生 Sidecar 壳层（`desktop/src-tauri/`），支持单实例唤醒、原生系统「另存为」对话框、导出后一键定位成片、首次启动 30 秒聚光灯交互引导，以及便携式 **`.lutfilmsproj` 潜影工程归档**（`Ctrl+S / Ctrl+O` 或拖入画布秒级还原整套多图调色与手绘蒙版，兼容旧版 `.actinorproj`）。
 - **潜影配方分享卡（隐写 PNG / `.lutfilms.json`）、摄影集 Zine PDF 与宽色域母版封装**：
   - 支持导出嵌入完整拍摄 EXIF 与 `sRGB` / `Display P3` ICC v2.4 配置文件的 **4:4:4 JPEG**、**无损 PNG**、**归档 TIFF** 及批量 **ZIP**；
   - 支持导出内嵌无损 `LutFilmsRecipe` 数据块的 `1080×1520` 配方分享卡 PNG（拖回视口即可一键还原参数）及多页 300 DPI **摄影画册 Zine PDF**。
@@ -60,10 +60,10 @@
 
 ```powershell
 # 直接以无黑框原生独立桌面窗口模式启动（支持原生另存为对话框与一键定位文件）
-i:\Workspace\Ai\chromalab\启动桌面版.bat
+.\启动桌面版.bat
 
-# 一键编译 Windows 独立桌面发行包 (dist\LUTFILMS\LUTFILMS.exe) 并执行全链路自检
-pwsh -NoProfile -File i:\Workspace\Ai\chromalab\packaging\build_windows.ps1
+# 一键编译 Windows 独立桌面发行包 (dist\LUTFILMS\LUTFILMS.exe) + 单文件安装包并执行全链路自检
+powershell -NoProfile -ExecutionPolicy Bypass -File packaging\build_windows.ps1 -BuildInstaller
 ```
 
 在 macOS 上构建独立 `LUTFILMS.app` 与 `.dmg` 安装镜像：
@@ -76,13 +76,13 @@ chmod +x packaging/build_macos.sh && ./packaging/build_macos.sh
 
 ```powershell
 # 启动后端与已构建静态前端服务
-i:\Workspace\Ai\chromalab\backend\.venv\Scripts\python.exe i:\Workspace\Ai\chromalab\backend\run_server.py
+backend\.venv\Scripts\python.exe backend\run_server.py
 ```
 
 如需进入前端热更新开发模式或重新编译打包：
 
 ```powershell
-cd i:\Workspace\Ai\chromalab\frontend
+cd frontend
 npm install
 npm run dev      # 开发调试模式 (Vite HMR -> 代理至 127.0.0.1:8765)
 npm run build    # 编译生产静态资源至 ../backend/static/
@@ -100,7 +100,7 @@ lutfilms/
 ├── 一键打包_macOS.command          # macOS 一键构建 LUTFILMS.app + 拖拽式安装镜像 (.dmg)
 ├── LICENSE                        # Apache-2.0 开源协议、品牌保留与第三方商标非关联声明
 ├── THIRD_PARTY_NOTICES.md         # 第三方开源库许可清单、先驱致敬与商标非关联声明
-├── VERSION                        # 全栈统一语义化版本真源 (当前 v2.6.0)
+├── VERSION                        # 全栈统一语义化版本真源 (当前 v2.6.1)
 ├── CHANGELOG.md                   # 版本迭代演进日志
 ├── AGENTS.md                      # 工程规范、Git 按功能点自动 Commit 与发版准则
 ├── README.md                      # LUTFILMS · 潜影台总览与快速入口
@@ -149,7 +149,7 @@ lutfilms/
 │   └── tests/
 │       └── test_backend.py        # 光谱物理、色度精度、开源合规、桌面桥接与工程归档全量单测
 ├── frontend/
-    ├── package.json               # 前端依赖配置 (lutfilms-optical-bench v2.6.0)
+    ├── package.json               # 前端依赖配置 (lutfilms-optical-bench v2.6.1)
     ├── public/donate/             # 微信 wechat.png / 支付宝 alipay.png 赞赏码静态目录
     └── src/
         ├── aboutConfig.ts         # 作者署名、官网/GitHub、赞赏通道、开源致敬与商标声明配置

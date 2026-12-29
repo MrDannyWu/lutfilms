@@ -5,11 +5,68 @@ Operates in exact IEC 61966-2-1 Linear sRGB and Björn Ottosson's perceptual OKL
 
 from __future__ import annotations
 
+from functools import lru_cache
 import math
 from typing import Any
 
 import numpy as np
 from PIL import Image
+
+_CA_U8_GRID = np.linspace(0.0, 1.0, 256, dtype=np.float64)
+_SRGB_U8_TO_LINEAR_LUT = np.where(
+    _CA_U8_GRID <= 0.04045,
+    _CA_U8_GRID / 12.92,
+    np.power((_CA_U8_GRID + 0.055) / 1.055, 2.4),
+).astype(np.float32)
+
+_CA_LIN_GRID_8192 = np.linspace(0.0, 1.0, 8193, dtype=np.float64)
+_LINEAR_TO_SRGB_F32_LUT = np.where(
+    _CA_LIN_GRID_8192 <= 0.0031308,
+    _CA_LIN_GRID_8192 * 12.92,
+    1.055 * np.power(np.maximum(_CA_LIN_GRID_8192, 1e-8), 1.0 / 2.4) - 0.055,
+).astype(np.float32)
+
+_SRGB_TO_LMS_T = np.array(
+    [
+        [0.4122214708, 0.5363325363, 0.0514459929],
+        [0.2119034982, 0.6806995451, 0.1073969566],
+        [0.0883024619, 0.2817188376, 0.6299787005],
+    ],
+    dtype=np.float32,
+).T.copy()
+_CBRT_LMS_TO_OKLAB_T = np.array(
+    [
+        [0.2104542553, 0.7936177850, -0.0040720468],
+        [1.9779984951, -2.4285922050, 0.4505937099],
+        [0.0259040371, 0.7827717662, -0.8086757660],
+    ],
+    dtype=np.float32,
+).T.copy()
+_OKLAB_TO_CBRT_LMS_T = np.array(
+    [
+        [1.0, +0.3963377774, +0.2158037573],
+        [1.0, -0.1055613458, -0.0638541728],
+        [1.0, -0.0894841775, -1.2914855480],
+    ],
+    dtype=np.float32,
+).T.copy()
+_LMS_TO_SRGB_T = np.array(
+    [
+        [+4.0767416621, -3.3077115913, +0.2309699292],
+        [-1.2684380046, +2.6097574011, -0.3413193965],
+        [-0.0041960863, -0.7034186147, +1.7076147010],
+    ],
+    dtype=np.float32,
+).T.copy()
+
+_BW_CANDIDATES = [
+    [0.30, 0.59, 0.11],  # Classic Panchromatic
+    [0.42, 0.48, 0.10],  # Yellow Filter K2 (darkens sky, crisp clouds/foliage)
+    [0.54, 0.39, 0.07],  # Orange Filter G (dramatic architectural/street contrast)
+    [0.24, 0.64, 0.12],  # Green Filter X1 (lifts foliage & skin separation)
+    [0.36, 0.52, 0.12],  # Leica Monochrom balanced response
+]
+_BW_CANDIDATES_T = np.array(_BW_CANDIDATES, dtype=np.float32).T.copy()
 
 
 def _spd_matrix_sqrt(mat: np.ndarray) -> np.ndarray:
@@ -21,55 +78,36 @@ def _spd_matrix_sqrt(mat: np.ndarray) -> np.ndarray:
 
 
 def srgb_to_linear(srgb: np.ndarray) -> np.ndarray:
-    c = np.clip(srgb, 0.0, 1.0)
-    return np.where(c <= 0.04045, c / 12.92, np.power((c + 0.055) / 1.055, 2.4))
+    c = np.clip(np.asarray(srgb, dtype=np.float32), np.float32(0.0), np.float32(1.0))
+    return np.where(
+        c <= np.float32(0.04045),
+        c * np.float32(1.0 / 12.92),
+        np.power((c + np.float32(0.055)) * np.float32(1.0 / 1.055), np.float32(2.4)),
+    ).astype(np.float32, copy=False)
 
 
 def linear_to_srgb(lin: np.ndarray) -> np.ndarray:
-    c = np.clip(lin, 0.0, 1.0)
-    return np.where(c <= 0.0031308, c * 12.92, 1.055 * np.power(np.maximum(c, 1e-8), 1.0 / 2.4) - 0.055)
+    c = np.clip(np.asarray(lin, dtype=np.float32), np.float32(0.0), np.float32(1.0))
+    idx_f = c * np.float32(8192.0)
+    i0 = idx_f.astype(np.int32)
+    i1 = np.minimum(i0 + 1, 8192)
+    frac = idx_f - i0
+    return _LINEAR_TO_SRGB_F32_LUT[i0] + (_LINEAR_TO_SRGB_F32_LUT[i1] - _LINEAR_TO_SRGB_F32_LUT[i0]) * frac
 
 
 def linear_srgb_to_oklab(lin: np.ndarray) -> np.ndarray:
-    """Convert Linear sRGB [..., 3] to perceptual OKLab [..., 3] (L, a, b)."""
-    r = lin[..., 0]
-    g = lin[..., 1]
-    b = lin[..., 2]
-
-    l_lms = 0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b
-    m_lms = 0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b
-    s_lms = 0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b
-
-    l_ = np.cbrt(np.maximum(l_lms, 0.0))
-    m_ = np.cbrt(np.maximum(m_lms, 0.0))
-    s_ = np.cbrt(np.maximum(s_lms, 0.0))
-
-    L = 0.2104542553 * l_ + 0.7936177850 * m_ - 0.0040720468 * s_
-    a = 1.9779984951 * l_ - 2.4285922050 * m_ + 0.4505937099 * s_
-    b_out = 0.0259040371 * l_ + 0.7827717662 * m_ - 0.8086757660 * s_
-
-    return np.stack([L, a, b_out], axis=-1)
+    """Convert Linear sRGB [..., 3] to perceptual OKLab [..., 3] (L, a, b) in float32."""
+    arr = np.asarray(lin, dtype=np.float32)
+    lms = np.maximum(np.float32(0.0), arr @ _SRGB_TO_LMS_T)
+    return np.cbrt(lms) @ _CBRT_LMS_TO_OKLAB_T
 
 
 def oklab_to_linear_srgb(lab: np.ndarray) -> np.ndarray:
-    """Convert perceptual OKLab [..., 3] back to Linear sRGB [..., 3]."""
-    L = lab[..., 0]
-    a = lab[..., 1]
-    b = lab[..., 2]
-
-    l_ = L + 0.3963377774 * a + 0.2158037573 * b
-    m_ = L - 0.1055613458 * a - 0.0638541728 * b
-    s_ = L - 0.0894841775 * a - 1.2914855480 * b
-
-    l_lms = l_ * l_ * l_
-    m_lms = m_ * m_ * m_
-    s_lms = s_ * s_ * s_
-
-    r = +4.0767416621 * l_lms - 3.3077115913 * m_lms + 0.2309699292 * s_lms
-    g = -1.2684380046 * l_lms + 2.6097574011 * m_lms - 0.3413193965 * s_lms
-    b_out = -0.0041960863 * l_lms - 0.7034186147 * m_lms + 1.7076147010 * s_lms
-
-    return np.stack([r, g, b_out], axis=-1)
+    """Convert perceptual OKLab [..., 3] back to Linear sRGB [..., 3] in float32."""
+    arr = np.asarray(lab, dtype=np.float32)
+    lms_cbrt = arr @ _OKLAB_TO_CBRT_LMS_T
+    lms = lms_cbrt * lms_cbrt * lms_cbrt
+    return lms @ _LMS_TO_SRGB_T
 
 
 def _downsample_for_analysis(rgb_uint8: np.ndarray, max_side: int = 512) -> np.ndarray:
@@ -113,44 +151,35 @@ def _estimate_white_balance_shifts(lin: np.ndarray, lab: np.ndarray) -> tuple[fl
     return round(temp_shift, 1), round(tint_shift, 1)
 
 
-def _compute_optimal_bw_weights(lin: np.ndarray, exclude_mask: np.ndarray | None = None) -> tuple[list[float], float]:
+def _compute_optimal_bw_weights_from_srgb(
+    srgb: np.ndarray, exclude_mask: np.ndarray | None = None
+) -> tuple[list[float], float]:
     """Find spectral R/G/B monochrome channel weights maximizing inter-zone tonal contrast."""
-    pts = lin[~exclude_mask] if (exclude_mask is not None and np.count_nonzero(~exclude_mask) > 200) else lin.reshape(-1, 3)
-    if pts.shape[0] > 12000:
-        idx = np.linspace(0, pts.shape[0] - 1, 12000, dtype=np.int32)
-        pts = pts[idx]
-
-    # Candidate panchromatic filter curves inspired by optical B&W contrast filters (Neutral, Yellow, Orange, Green, Red)
-    candidates = [
-        [0.30, 0.59, 0.11],  # Classic Panchromatic
-        [0.42, 0.48, 0.10],  # Yellow Filter K2 (darkens sky, crisp clouds/foliage)
-        [0.54, 0.39, 0.07],  # Orange Filter G (dramatic architectural/street contrast)
-        [0.24, 0.64, 0.12],  # Green Filter X1 (lifts foliage & skin separation)
-        [0.36, 0.52, 0.12],  # Leica Monochrom balanced response
-    ]
-
-    best_weights = candidates[0]
-    best_score = -1.0
-    srgb_pts = linear_to_srgb(pts)
-    for w in candidates:
-        luma = w[0] * srgb_pts[:, 0] + w[1] * srgb_pts[:, 1] + w[2] * srgb_pts[:, 2]
-        p90, p10 = np.percentile(luma, [90, 10])
-        std = float(np.std(luma))
-        clip_penalty = float(np.mean((luma < 0.02) | (luma > 0.98))) * 0.5
-        score = std * 0.65 + float(p90 - p10) * 0.35 - clip_penalty
-        if score > best_score:
-            best_score = score
-            best_weights = w
-
-    # Optimal B&W S-curve contrast boost inversely related to existing monochrome spread
-    base_luma = (
-        best_weights[0] * srgb_pts[:, 0]
-        + best_weights[1] * srgb_pts[:, 1]
-        + best_weights[2] * srgb_pts[:, 2]
+    srgb_pts = (
+        srgb[~exclude_mask]
+        if (exclude_mask is not None and np.count_nonzero(~exclude_mask) > 200)
+        else srgb.reshape(-1, 3)
     )
-    spread = float(np.percentile(base_luma, 95) - np.percentile(base_luma, 5))
+    if srgb_pts.shape[0] > 12000:
+        idx = np.linspace(0, srgb_pts.shape[0] - 1, 12000, dtype=np.int32)
+        srgb_pts = srgb_pts[idx]
+
+    # Evaluate all 5 panchromatic filter candidates simultaneously in one float32 GEMM: (N, 3) @ (3, 5)
+    luma_all = srgb_pts @ _BW_CANDIDATES_T
+    p95_all, p90_all, p10_all, p05_all = np.percentile(luma_all, [95, 90, 10, 5], axis=0)
+    std_all = np.std(luma_all, axis=0)
+    clip_pen_all = np.mean((luma_all < 0.02) | (luma_all > 0.98), axis=0) * 0.5
+    scores = std_all * 0.65 + (p90_all - p10_all) * 0.35 - clip_pen_all
+    best_idx = int(np.argmax(scores))
+
+    best_weights = _BW_CANDIDATES[best_idx]
+    spread = float(p95_all[best_idx] - p05_all[best_idx])
     bw_contrast = float(np.clip((0.76 - spread) * 58.0 + 14.0, 6.0, 38.0))
     return [round(x, 3) for x in best_weights], round(bw_contrast, 1)
+
+
+def _compute_optimal_bw_weights(lin: np.ndarray, exclude_mask: np.ndarray | None = None) -> tuple[list[float], float]:
+    return _compute_optimal_bw_weights_from_srgb(linear_to_srgb(lin), exclude_mask)
 
 
 def _extract_oklab_palette(rgb_small: np.ndarray, lab: np.ndarray, k: int = 5) -> list[dict[str, Any]]:
@@ -239,13 +268,14 @@ def _angular_diff_deg(a: np.ndarray | float, b: float) -> np.ndarray | float:
 def analyze_scene_photometry(rgb_uint8: np.ndarray) -> dict[str, Any]:
     """Compute automatic base normalization parameters, selective-color bands, and OKLab palette."""
     small = _downsample_for_analysis(rgb_uint8, max_side=512)
-    srgb = small.astype(np.float32) / 255.0
-    lin = srgb_to_linear(srgb)
+    srgb = small.astype(np.float32) * np.float32(1.0 / 255.0)
+    lin = _SRGB_U8_TO_LINEAR_LUT[small]
     lab = linear_srgb_to_oklab(lin)
 
     L = lab[..., 0]
-    chroma = np.hypot(lab[..., 1], lab[..., 2])
-    hue_deg = (np.degrees(np.arctan2(lab[..., 2], lab[..., 1])) + 360.0) % 360.0
+    a_ch = lab[..., 1]
+    b_ch = lab[..., 2]
+    chroma = np.sqrt(a_ch * a_ch + b_ch * b_ch)
 
     # Percentiles of perceptual lightness L in [0, 1]
     p01, p05, p18, p50, p85, p95, p992 = [
@@ -299,23 +329,31 @@ def analyze_scene_photometry(rgb_uint8: np.ndarray) -> dict[str, Any]:
     saturation = float(np.clip((0.150 - p85_chroma) * 150.0, 0.0, 18.0))
     clarity = float(np.clip((0.66 - dyn_spread) * 32.0 + 9.0, 4.0, 22.0))
 
-    # 5. Chromatic Band Census for One-Click Selective Color (局部留色最佳配置)
-    chromatic_mask = (chroma > 0.036) & (L > 0.08) & (L < 0.96)
+    # 5. Chromatic Band Census for One-Click Selective Color via direct cosine projection (zero arctan2 / modulo!)
+    chromatic_mask = (chroma > np.float32(0.036)) & (L > np.float32(0.08)) & (L < np.float32(0.96))
+    inv_chroma = np.float32(1.0) / np.maximum(chroma, np.float32(1e-6))
+    unit_cos = a_ch * inv_chroma
+    unit_sin = b_ch * inv_chroma
     total_px = float(L.size)
+    global_bw_weights, global_bw_contrast = _compute_optimal_bw_weights_from_srgb(srgb, None)
     detected_bands: list[dict[str, Any]] = []
     for key, label, center_deg, half_width in COLOR_BANDS:
-        in_band = chromatic_mask & (_angular_diff_deg(hue_deg, center_deg) <= half_width)
+        c_rad = math.radians(center_deg)
+        cos_thresh = np.float32(math.cos(math.radians(half_width)))
+        proj = unit_cos * np.float32(math.cos(c_rad)) + unit_sin * np.float32(math.sin(c_rad))
+        in_band = chromatic_mask & (proj >= cos_thresh)
         cnt = int(np.count_nonzero(in_band))
         coverage = cnt / total_px
         if cnt > 25:
-            # Circular mean of actual pixels in this band for pinpoint accuracy
-            rads = np.radians(hue_deg[in_band])
-            mean_angle = (math.degrees(math.atan2(float(np.mean(np.sin(rads))), float(np.mean(np.cos(rads))))) + 360.0) % 360.0
-            band_bw_weights, band_bw_contrast = _compute_optimal_bw_weights(lin, in_band)
+            mean_angle = (
+                math.degrees(math.atan2(float(np.mean(unit_sin[in_band])), float(np.mean(unit_cos[in_band]))))
+                + 360.0
+            ) % 360.0
+            band_bw_weights, band_bw_contrast = _compute_optimal_bw_weights_from_srgb(srgb, in_band)
             mean_band_c = float(np.mean(chroma[in_band]))
         else:
             mean_angle = center_deg
-            band_bw_weights, band_bw_contrast = _compute_optimal_bw_weights(lin, None)
+            band_bw_weights, band_bw_contrast = global_bw_weights, global_bw_contrast
             mean_band_c = 0.0
 
         detected_bands.append(
@@ -332,15 +370,15 @@ def analyze_scene_photometry(rgb_uint8: np.ndarray) -> dict[str, Any]:
             }
         )
 
-    global_bw_weights, global_bw_contrast = _compute_optimal_bw_weights(lin, None)
     palette = _extract_oklab_palette(small, lab, k=5)
 
-    # 64-bin RGB + Luma histogram for initial readout
+    # Fast O(N) 64-bin RGB + Luma histogram via integer bincount
     hist_bins = 64
-    hist_r = np.histogram(srgb[..., 0], bins=hist_bins, range=(0.0, 1.0))[0].tolist()
-    hist_g = np.histogram(srgb[..., 1], bins=hist_bins, range=(0.0, 1.0))[0].tolist()
-    hist_b = np.histogram(srgb[..., 2], bins=hist_bins, range=(0.0, 1.0))[0].tolist()
-    hist_l = np.histogram(L, bins=hist_bins, range=(0.0, 1.0))[0].tolist()
+    hist_r = np.bincount((small[..., 0].ravel().astype(np.int32)) >> 2, minlength=hist_bins)[:hist_bins].tolist()
+    hist_g = np.bincount((small[..., 1].ravel().astype(np.int32)) >> 2, minlength=hist_bins)[:hist_bins].tolist()
+    hist_b = np.bincount((small[..., 2].ravel().astype(np.int32)) >> 2, minlength=hist_bins)[:hist_bins].tolist()
+    l_bins = np.clip((L.ravel() * np.float32(hist_bins)).astype(np.int32), 0, hist_bins - 1)
+    hist_l = np.bincount(l_bins, minlength=hist_bins)[:hist_bins].tolist()
 
     return {
         "autoParams": {
@@ -378,6 +416,14 @@ def analyze_scene_photometry(rgb_uint8: np.ndarray) -> dict[str, Any]:
     }
 
 
+@lru_cache(maxsize=4)
+def _get_cached_cube_grid_lab(lut_size: int) -> np.ndarray:
+    axis = np.linspace(0.0, 1.0, lut_size, dtype=np.float32)
+    bb, gg, rr = np.meshgrid(axis, axis, axis, indexing="ij")
+    grid_srgb = np.stack([rr, gg, bb], axis=-1).reshape(-1, 3)
+    return linear_srgb_to_oklab(srgb_to_linear(grid_srgb))
+
+
 def extract_reference_lut(
     reference_rgb: np.ndarray,
     source_rgb: np.ndarray | None = None,
@@ -389,12 +435,12 @@ def extract_reference_lut(
     Generates a real 33x33x33 3D LUT (.cube compatible) capturing the reference photo's
     tonal density curve, split-toning, and 2D chrominance manifold without artifacts.
     """
-    ref_small = _downsample_for_analysis(reference_rgb, max_side=384).astype(np.float32) / 255.0
-    ref_lab = linear_srgb_to_oklab(srgb_to_linear(ref_small)).reshape(-1, 3)
+    ref_small_u8 = _downsample_for_analysis(reference_rgb, max_side=384)
+    ref_lab = linear_srgb_to_oklab(_SRGB_U8_TO_LINEAR_LUT[ref_small_u8]).reshape(-1, 3)
 
     if source_rgb is not None:
-        src_small = _downsample_for_analysis(source_rgb, max_side=384).astype(np.float32) / 255.0
-        src_lab = linear_srgb_to_oklab(srgb_to_linear(src_small)).reshape(-1, 3)
+        src_small_u8 = _downsample_for_analysis(source_rgb, max_side=384)
+        src_lab = linear_srgb_to_oklab(_SRGB_U8_TO_LINEAR_LUT[src_small_u8]).reshape(-1, 3)
     else:
         # Canonical balanced natural scene prior in OKLab
         src_lab = None
@@ -441,28 +487,31 @@ def extract_reference_lut(
     cast_hi = np.clip(cast_hi - mu_s, -0.045, 0.045) * 0.55 * strength
 
     # 3. Synthesize 33^3 lattice in standard .cube order (R fastest, then G, then B)
-    axis = np.linspace(0.0, 1.0, lut_size, dtype=np.float32)
-    bb, gg, rr = np.meshgrid(axis, axis, axis, indexing="ij")
-    grid_srgb = np.stack([rr, gg, bb], axis=-1).reshape(-1, 3)
-    grid_lab = linear_srgb_to_oklab(srgb_to_linear(grid_srgb))
+    grid_lab = _get_cached_cube_grid_lab(lut_size)
 
     L_in = grid_lab[:, 0]
-    L_mapped = np.interp(L_in, src_q_ext, ref_q_ext)
-    L_out = (1.0 - strength * 0.78) * L_in + (strength * 0.78) * L_mapped
+    L_mapped = np.interp(L_in, src_q_ext, ref_q_ext).astype(np.float32)
+    w_str = np.float32(strength * 0.78)
+    L_out = (np.float32(1.0) - w_str) * L_in + w_str * L_mapped
 
     ab_in = grid_lab[:, 1:3]
-    chroma_in = np.hypot(ab_in[:, 0], ab_in[:, 1])[:, None]
-    ab_centered = ab_in - mu_s * (np.clip(chroma_in * 8.0, 0.0, 1.0))
-    ab_ot = ab_centered @ ot_reg.T
+    chroma_in = np.sqrt(ab_in[:, 0] * ab_in[:, 0] + ab_in[:, 1] * ab_in[:, 1])[:, None]
+    ab_centered = ab_in - mu_s.astype(np.float32) * np.clip(
+        chroma_in * np.float32(8.0), np.float32(0.0), np.float32(1.0)
+    )
+    ab_ot = ab_centered @ ot_reg.T.astype(np.float32)
 
     # Smooth shadow/highlight split-toning weight with filmic highlight desaturation protection
-    w_sh = np.clip(1.0 - L_out / 0.45, 0.0, 1.0)[:, None]
-    w_hi = np.clip((L_out - 0.55) / 0.45, 0.0, 1.0)[:, None]
-    edge_protect = (4.0 * L_out * (1.0 - L_out))[:, None] ** 0.45
-    ab_out = ab_ot + (w_sh * cast_sh + w_hi * cast_hi) * edge_protect
+    w_sh = np.clip(np.float32(1.0) - L_out * np.float32(1.0 / 0.45), np.float32(0.0), np.float32(1.0))[:, None]
+    w_hi = np.clip((L_out - np.float32(0.55)) * np.float32(1.0 / 0.45), np.float32(0.0), np.float32(1.0))[:, None]
+    edge_protect = np.power(
+        np.maximum(np.float32(0.0), np.float32(4.0) * L_out * (np.float32(1.0) - L_out)),
+        np.float32(0.45),
+    )[:, None]
+    ab_out = ab_ot + (w_sh * cast_sh.astype(np.float32) + w_hi * cast_hi.astype(np.float32)) * edge_protect
 
     out_lab = np.stack([L_out, ab_out[:, 0], ab_out[:, 1]], axis=-1)
-    out_srgb = np.clip(linear_to_srgb(oklab_to_linear_srgb(out_lab)), 0.0, 1.0).astype(np.float32)
+    out_srgb = np.clip(linear_to_srgb(oklab_to_linear_srgb(out_lab)), np.float32(0.0), np.float32(1.0))
 
     lines = [
         "TITLE \"LutFilms Reference Extracted LUT\"",
@@ -470,11 +519,11 @@ def extract_reference_lut(
         "DOMAIN_MIN 0.0 0.0 0.0",
         "DOMAIN_MAX 1.0 1.0 1.0",
     ]
-    lines.extend(f"{row[0]:.6f} {row[1]:.6f} {row[2]:.6f}" for row in out_srgb)
+    lines.extend(f"{r:.6f} {g:.6f} {b:.6f}" for r, g, b in out_srgb.tolist())
 
     ref_palette = _extract_oklab_palette(
-        (ref_small * 255.0).astype(np.uint8),
-        ref_lab.reshape(ref_small.shape),
+        ref_small_u8,
+        ref_lab.reshape(ref_small_u8.shape),
         k=5,
     )
 

@@ -16,6 +16,22 @@ export default defineConfig({
   build: {
     outDir: path.resolve(__dirname, '../backend/static'),
     emptyOutDir: true,
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          if (id.includes('node_modules/react') || id.includes('node_modules/scheduler')) {
+            return 'vendor-react';
+          }
+          if (id.includes('node_modules/jszip') || id.includes('node_modules/pako')) {
+            return 'vendor-jszip';
+          }
+          if (id.includes('/src/profiles/') || id.includes('\\src\\profiles\\')) {
+            return 'optical-profiles';
+          }
+          return undefined;
+        },
+      },
+    },
   },
   server: {
     port: 5173,
