@@ -28,6 +28,9 @@
   - 后端 `logger.py` 扩容至 `5 MB × 4` 自动轮转与 `500` 条环形缓冲，新增启动环境遥测事件（`app_startup`）、健康统计摘要与隐私路径自动脱敏诊断包导出接口（`GET /api/logs/export`）。
   - 前端 `logger.ts` 新增全局未捕获异常、`Promise` 拒绝与 WebGL2 `webglcontextlost / webglcontextrestored` 自动捕获回传；修复首选项「系统与诊断」未合并显示前端日志的问题，新增 `全部 / 警告+ / 仅错误` 级别过滤、一键「导出诊断包」与完整 `v2.5+` 快捷键速查表。
   - 全面重构完善 `docs/ARCHITECTURE.md`（新增十一阶 WebGL2 管线拓扑与数学白皮书）、`docs/DEVELOPMENT.md`（补齐全部 REST API 契约、性能基准表与日志事件字典）及 `docs/USER_GUIDE.md`。
+- **全平台 64 位桌面打包矩阵（Windows `x64` + macOS `arm64 / x86_64`）与任务管理器原生图标加固**：
+  - 为 Windows 独立桌面客户端嵌入中英双语 Win32 PE `VSVersionInfo` 版本资源与 64 位 `WM_SETICON / SetClassLongPtrW` 类图标绑定，确保任务管理器、Alt+Tab 与任务栏统一显示 `LUTFILMS · 潜影台` 光学镜头徽标；
+  - GitHub Actions 升级为并行产出 `LUTFILMS_Setup_v2.6.1_x64.exe`、`LUTFILMS-v2.6.1-macOS-arm64.dmg`（Apple Silicon）与 `LUTFILMS-v2.6.1-macOS-x86_64.dmg`（Intel），客户端更新检测器自动按当前芯片架构精准匹配安装包。
 
 ---
 
