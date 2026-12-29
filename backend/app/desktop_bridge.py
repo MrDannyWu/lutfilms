@@ -38,6 +38,7 @@ _DIALOG_LOCK = threading.Lock()
 _LAUNCH_QUEUE_LOCK = threading.Lock()
 _PENDING_LAUNCH_PATHS: list[str] = []
 _REGISTERED_WIN32_HWND: int = 0
+_CACHED_WIN32_HICONS: dict[str, tuple[int, int]] = {}
 
 STUDIO_WINDOW_THEMES: dict[str, dict[str, Any]] = {
     "titanium": {
@@ -125,6 +126,37 @@ def apply_native_window_theme(
         user32.GetWindowThreadProcessId.restype = wintypes.DWORD
         user32.FindWindowW.argtypes = [wintypes.LPCWSTR, wintypes.LPCWSTR]
         user32.FindWindowW.restype = wintypes.HWND
+        user32.SendMessageW.argtypes = [
+            wintypes.HWND,
+            wintypes.UINT,
+            wintypes.WPARAM,
+            wintypes.LPARAM,
+        ]
+        user32.SendMessageW.restype = wintypes.LPARAM
+        user32.SetWindowPos.argtypes = [
+            wintypes.HWND,
+            wintypes.HWND,
+            ctypes.c_int,
+            ctypes.c_int,
+            ctypes.c_int,
+            ctypes.c_int,
+            wintypes.UINT,
+        ]
+        user32.SetWindowPos.restype = wintypes.BOOL
+        user32.RedrawWindow.argtypes = [
+            wintypes.HWND,
+            ctypes.c_void_p,
+            wintypes.HRGN,
+            wintypes.UINT,
+        ]
+        user32.RedrawWindow.restype = wintypes.BOOL
+        dwmapi.DwmSetWindowAttribute.argtypes = [
+            wintypes.HWND,
+            wintypes.DWORD,
+            ctypes.c_void_p,
+            wintypes.DWORD,
+        ]
+        dwmapi.DwmSetWindowAttribute.restype = ctypes.c_long
 
         def _belongs_to_current_pid(candidate: int) -> bool:
             if not candidate or not user32.IsWindow(candidate):
@@ -186,25 +218,45 @@ def apply_native_window_theme(
         dwmapi.DwmSetWindowAttribute(hwnd, 36, ctypes.byref(text_bgr), ctypes.sizeof(text_bgr))
         dwmapi.DwmSetWindowAttribute(hwnd, 34, ctypes.byref(border_bgr), ctypes.sizeof(border_bgr))
 
-        if icon_path and icon_path.is_file() and icon_path.suffix.lower() == ".ico":
-            IMAGE_ICON = 1
-            LR_LOADFROMFILE = 0x0010
-            WM_SETICON = 0x0080
-            user32.LoadImageW.argtypes = [
-                wintypes.HINSTANCE,
-                wintypes.LPCWSTR,
-                wintypes.UINT,
-                ctypes.c_int,
-                ctypes.c_int,
-                wintypes.UINT,
-            ]
-            user32.LoadImageW.restype = wintypes.HANDLE
-            hicon_big = user32.LoadImageW(None, str(icon_path), IMAGE_ICON, 48, 48, LR_LOADFROMFILE)
-            hicon_small = user32.LoadImageW(None, str(icon_path), IMAGE_ICON, 16, 16, LR_LOADFROMFILE)
-            if hicon_big:
-                user32.SendMessageW(hwnd, WM_SETICON, 1, hicon_big)
-            if hicon_small:
-                user32.SendMessageW(hwnd, WM_SETICON, 0, hicon_small)
+        effective_icon = icon_path if (icon_path and icon_path.is_file()) else get_desktop_icon_file()
+        if effective_icon and effective_icon.is_file() and effective_icon.suffix.lower() == ".ico":
+            ico_key = str(effective_icon.resolve())
+            cached_pair = _CACHED_WIN32_HICONS.get(ico_key)
+            if cached_pair is None:
+                IMAGE_ICON = 1
+                LR_LOADFROMFILE = 0x0010
+                user32.LoadImageW.argtypes = [
+                    wintypes.HINSTANCE,
+                    wintypes.LPCWSTR,
+                    wintypes.UINT,
+                    ctypes.c_int,
+                    ctypes.c_int,
+                    wintypes.UINT,
+                ]
+                user32.LoadImageW.restype = wintypes.HANDLE
+                hb = int(user32.LoadImageW(None, ico_key, IMAGE_ICON, 48, 48, LR_LOADFROMFILE) or 0)
+                hs = int(user32.LoadImageW(None, ico_key, IMAGE_ICON, 16, 16, LR_LOADFROMFILE) or 0)
+                if hb or hs:
+                    cached_pair = (hb, hs)
+                    _CACHED_WIN32_HICONS[ico_key] = cached_pair
+            if cached_pair:
+                hicon_big, hicon_small = cached_pair
+                WM_SETICON = 0x0080
+                if hicon_big:
+                    user32.SendMessageW(hwnd, WM_SETICON, 1, hicon_big)
+                if hicon_small:
+                    user32.SendMessageW(hwnd, WM_SETICON, 0, hicon_small)
+                # Update Win32 window class icons (GCLP_HICON=-14, GCLP_HICONSM=-34) for Win11 Task Manager child row
+                try:
+                    if ctypes.sizeof(ctypes.c_void_p) == 8 and hasattr(user32, "SetClassLongPtrW"):
+                        user32.SetClassLongPtrW.argtypes = [wintypes.HWND, ctypes.c_int, ctypes.c_void_p]
+                        user32.SetClassLongPtrW.restype = ctypes.c_void_p
+                        if hicon_big:
+                            user32.SetClassLongPtrW(hwnd, -14, ctypes.c_void_p(hicon_big))
+                        if hicon_small:
+                            user32.SetClassLongPtrW(hwnd, -34, ctypes.c_void_p(hicon_small))
+                except Exception:
+                    pass
 
         # Force immediate non-client DWM frame & caption button repaint (< 1ms)
         SWP_FLAGS = 0x0001 | 0x0002 | 0x0004 | 0x0010 | 0x0020  # NOSIZE|NOMOVE|NOZORDER|NOACTIVATE|FRAMECHANGED

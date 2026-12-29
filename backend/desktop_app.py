@@ -14,10 +14,15 @@ High-Speed Parallel Boot Architecture (Zero External Browser):
 
 from __future__ import annotations
 
+import os
+
+# Cap OpenBLAS virtual memory arena pre-allocation on high-core-count CPUs
+os.environ.setdefault("OPENBLAS_NUM_THREADS", "4")
+os.environ.setdefault("OMP_NUM_THREADS", "4")
+
 import argparse
 import io
 import json
-import os
 import platform
 import secrets
 import socket
@@ -119,10 +124,29 @@ def _apply_win32_studio_chrome(
         if window_obj is not None:
             try:
                 native_form = getattr(window_obj, "native", None)
-                if native_form is not None and getattr(native_form, "Handle", None) is not None:
-                    hwnd_val = int(native_form.Handle.ToInt64())
-                    if hwnd_val > 0:
-                        register_native_window_handle(hwnd_val)
+                if native_form is not None:
+                    import clr
+
+                    clr.AddReference("System")
+                    clr.AddReference("System.Drawing")
+                    from System import Action  # type: ignore[import-not-found]
+                    from System.Drawing import Icon  # type: ignore[import-not-found]
+
+                    def _sync_form_on_ui_thread() -> None:
+                        try:
+                            if icon_path and icon_path.is_file() and icon_path.suffix.lower() == ".ico":
+                                native_form.Icon = Icon(str(icon_path))
+                            if getattr(native_form, "Handle", None) is not None:
+                                h_val = int(native_form.Handle.ToInt64())
+                                if h_val > 0:
+                                    register_native_window_handle(h_val)
+                        except Exception:
+                            pass
+
+                    if getattr(native_form, "InvokeRequired", False):
+                        native_form.Invoke(Action(_sync_form_on_ui_thread))
+                    else:
+                        _sync_form_on_ui_thread()
             except Exception:
                 pass
 

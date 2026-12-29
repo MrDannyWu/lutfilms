@@ -168,6 +168,56 @@ exe_icon = str(ICON_ICO) if sys.platform == "win32" and ICON_ICO.is_file() else 
     str(ICON_ICNS) if sys.platform == "darwin" and ICON_ICNS.is_file() else None
 )
 
+win_version_info = None
+if sys.platform == "win32":
+    from PyInstaller.utils.win32.versioninfo import (
+        FixedFileInfo,
+        StringFileInfo,
+        StringStruct,
+        StringTable,
+        VarFileInfo,
+        VarStruct,
+        VSVersionInfo,
+    )
+
+    ver_nums = [int(x) for x in app_version.split(".")[:3] if x.isdigit()]
+    while len(ver_nums) < 4:
+        ver_nums.append(0)
+    ver_tuple = tuple(ver_nums[:4])
+    ver_quad_str = ".".join(str(n) for n in ver_tuple)
+
+    def _build_str_table(lang_hex: str) -> StringTable:
+        return StringTable(
+            lang_hex,
+            [
+                StringStruct("CompanyName", "DannyWu (www.lutfilms.com)"),
+                StringStruct("FileDescription", "LUTFILMS · 潜影台"),
+                StringStruct("FileVersion", ver_quad_str),
+                StringStruct("InternalName", "LUTFILMS"),
+                StringStruct("LegalCopyright", "Copyright (c) 2026 DannyWu. Licensed under Apache-2.0."),
+                StringStruct("OriginalFilename", "LUTFILMS.exe"),
+                StringStruct("ProductName", "LUTFILMS · 潜影台"),
+                StringStruct("ProductVersion", app_version),
+            ],
+        )
+
+    win_version_info = VSVersionInfo(
+        ffi=FixedFileInfo(
+            filevers=ver_tuple,
+            prodvers=ver_tuple,
+            mask=0x3F,
+            flags=0x0,
+            OS=0x40004,
+            fileType=0x1,
+            subtype=0x0,
+            date=(0, 0),
+        ),
+        kids=[
+            StringFileInfo([_build_str_table("080404B0"), _build_str_table("040904B0")]),
+            VarFileInfo([VarStruct("Translation", [2052, 1200, 1033, 1200])]),
+        ],
+    )
+
 exe = EXE(
     pyz,
     a.scripts,
@@ -185,6 +235,7 @@ exe = EXE(
     codesign_identity=None,
     entitlements_file=None,
     icon=exe_icon,
+    version=win_version_info,
 )
 
 coll = COLLECT(
