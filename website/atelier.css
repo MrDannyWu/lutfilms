@@ -449,7 +449,7 @@ select {
 
 /* ==================== ARCHITECTURAL MONOGRAPH GRID & HERO ==================== */
 .lf-grid-frame {
-  max-width: 1360px;
+  max-width: 1400px;
   margin: 0 auto;
   padding: 0 28px;
 }
@@ -462,9 +462,14 @@ select {
 
 .lf-hero-grid {
   display: grid;
-  grid-template-columns: 44px minmax(0, 1.18fr) minmax(340px, 0.88fr);
+  grid-template-columns: 44px minmax(0, 1.26fr) minmax(330px, 0.84fr);
   gap: 32px;
   align-items: stretch;
+}
+
+.lf-hero-copy {
+  container-type: inline-size;
+  min-width: 0;
 }
 
 /* 35mm film-edge rail: vertical edge-print captions like a real negative */
@@ -534,10 +539,16 @@ select {
 }
 
 .lf-hero-title {
-  font-size: clamp(30px, 3.5vw, 48px);
-  line-height: 1.28;
+  font-size: clamp(20px, 5.65cqi, 42px);
+  line-height: 1.36;
   font-weight: 535;
-  letter-spacing: 0.02em;
+  letter-spacing: 0.015em;
+  text-wrap: balance;
+}
+
+:root[lang="en"] .lf-hero-title {
+  font-size: clamp(19px, 4.85cqi, 36px);
+  letter-spacing: -0.005em;
 }
 
 /* Zero synthetic oblique shear on Chinese characters */
@@ -545,7 +556,7 @@ select {
   font-style: normal;
   font-weight: 575;
   color: var(--accent);
-  padding: 0 3px;
+  padding: 0 2px;
   border-bottom: 2px solid var(--accent-soft);
 }
 
@@ -553,12 +564,13 @@ select {
   margin-top: 22px;
   padding: 10px 0 10px 18px;
   border-left: 2px solid var(--accent);
-  font-size: 15px;
+  font-size: 14.6px;
   font-weight: 375;
   line-height: 1.86;
-  letter-spacing: 0.022em;
+  letter-spacing: 0.018em;
   color: var(--ink-2);
-  max-width: 680px;
+  max-width: 720px;
+  text-wrap: pretty;
 }
 
 .lf-hero-cta-row {
@@ -802,6 +814,11 @@ select {
   flex-wrap: wrap;
 }
 
+.lf-sec-header > div {
+  flex: 1 1 500px;
+  min-width: 0;
+}
+
 .lf-sec-index {
   display: block;
   font-family: var(--font-tech);
@@ -814,9 +831,10 @@ select {
 }
 
 .lf-sec-title {
-  font-size: clamp(23px, 2.6vw, 34px);
-  line-height: 1.3;
+  font-size: clamp(22px, 2.35vw, 32px);
+  line-height: 1.34;
   font-weight: 530;
+  text-wrap: balance;
 }
 
 .lf-sec-sub {
@@ -825,6 +843,7 @@ select {
   font-weight: 410;
   line-height: 1.74;
   color: var(--ink-2);
+  text-wrap: pretty;
 }
 
 .lf-sec-sub strong {
