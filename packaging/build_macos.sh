@@ -1,12 +1,37 @@
 #!/usr/bin/env bash
-# One-click macOS (.app + drag-to-Applications .dmg) builder for LUTFILMS · 潜影台 (Apache-2.0 Open Source).
+# One-click 64-bit macOS (.app + drag-to-Applications .dmg) builder for LUTFILMS · 潜影台 (Apache-2.0 Open Source).
+# Produces architecture-tagged 64-bit DMG:
+#   - Apple Silicon (M1/M2/M3/M4): dist/LUTFILMS-v<VER>-macOS-arm64.dmg
+#   - Intel 64-bit:                dist/LUTFILMS-v<VER>-macOS-x86_64.dmg
 # Usage:
-#   ./packaging/build_macos.sh
+#   ./packaging/build_macos.sh [--skip-frontend]
 set -euo pipefail
+
+SKIP_FRONTEND=0
+for arg in "$@"; do
+  case "${arg}" in
+    --skip-frontend)
+      SKIP_FRONTEND=1
+      ;;
+  esac
+done
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 PYTHON_BIN="${REPO_ROOT}/backend/.venv/bin/python"
 APP_VER="$(tr -d '[:space:]' < "${REPO_ROOT}/VERSION")"
+
+RAW_ARCH="${LUTFILMS_MACOS_ARCH:-$(uname -m)}"
+case "${RAW_ARCH}" in
+  arm64|aarch64)
+    ARCH_TAG="arm64"
+    ;;
+  x86_64|amd64)
+    ARCH_TAG="x86_64"
+    ;;
+  *)
+    ARCH_TAG="${RAW_ARCH}"
+    ;;
+esac
 
 if [[ ! -x "${PYTHON_BIN}" ]]; then
   echo "Initializing macOS Python virtual environment..."
@@ -16,11 +41,15 @@ if [[ ! -x "${PYTHON_BIN}" ]]; then
 fi
 
 echo "================================================================"
-echo "  LUTFILMS v${APP_VER} - macOS Standalone .app & .dmg (Apache-2.0)"
+echo "  LUTFILMS v${APP_VER} - macOS 64-bit (${ARCH_TAG}) .app & .dmg"
 echo "================================================================"
 
-echo "[1/5] Building WebGL2 production frontend bundle..."
-npm run build --prefix "${REPO_ROOT}/frontend"
+if [[ "${SKIP_FRONTEND}" -eq 1 ]]; then
+  echo "[1/5] Using prebuilt WebGL2 production frontend bundle..."
+else
+  echo "[1/5] Building WebGL2 production frontend bundle..."
+  npm run build --prefix "${REPO_ROOT}/frontend"
+fi
 
 echo "[2/5] Generating optical icons & macOS .icns bundle..."
 "${PYTHON_BIN}" "${REPO_ROOT}/packaging/generate_icons.py"
@@ -38,17 +67,22 @@ for sz in 16 32 128 256 512; do
 done
 iconutil -c icns "${ICONSET_DIR}" -o "${REPO_ROOT}/desktop/icons/lutfilms.icns"
 
-echo "[3/5] Freezing standalone LUTFILMS.app via PyInstaller..."
+echo "[3/5] Freezing standalone 64-bit LUTFILMS.app via PyInstaller..."
 cd "${REPO_ROOT}"
 "${PYTHON_BIN}" -m PyInstaller --noconfirm --clean "${REPO_ROOT}/packaging/LUTFILMS.spec"
 
 APP_BUNDLE="${REPO_ROOT}/dist/LUTFILMS.app"
 APP_BIN="${APP_BUNDLE}/Contents/MacOS/LUTFILMS"
 
-echo "[4/5] Running frozen binary self-test..."
+echo "[4/5] Verifying Mach-O 64-bit architecture & running frozen binary self-test..."
+BIN_INFO="$(file "${APP_BIN}")"
+echo "  Mach-O binary: ${BIN_INFO}"
+if [[ "${BIN_INFO}" != *"64-bit"* ]]; then
+  echo "ERROR: Expected a 64-bit Mach-O executable, got: ${BIN_INFO}" >&2
+  exit 1
+fi
 "${APP_BIN}" --self-test
 
-ARCH_TAG="$(uname -m)"
 DMG_STAGE="${REPO_ROOT}/build/dmg_stage"
 rm -rf "${DMG_STAGE}"
 mkdir -p "${DMG_STAGE}"
@@ -66,5 +100,5 @@ rm -rf "${DMG_STAGE}"
 "${PYTHON_BIN}" "${REPO_ROOT}/packaging/generate_release_manifest.py" --artifact "${DMG_PATH}"
 
 echo "================================================================"
-echo "  SUCCESS: macOS DMG installer ready at ${DMG_PATH}"
+echo "  SUCCESS: macOS 64-bit (${ARCH_TAG}) DMG ready at ${DMG_PATH}"
 echo "================================================================"

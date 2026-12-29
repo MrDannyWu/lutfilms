@@ -184,7 +184,7 @@ node website_verify_or_scratch_check
 ```
 
 ```bash
-# macOS 一键构建原生 LUTFILMS.app 与拖拽式安装镜像 LUTFILMS-v2.6.1-macOS.dmg
+# macOS 一键构建 64 位原生 LUTFILMS.app 与拖拽式安装镜像 (自动产出 macOS-arm64.dmg 或 macOS-x86_64.dmg)
 chmod +x packaging/build_macos.sh
 ./packaging/build_macos.sh
 ```

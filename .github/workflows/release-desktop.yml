@@ -1,4 +1,4 @@
-name: Release LUTFILMS Desktop (Windows Setup .exe & macOS .dmg)
+name: Release LUTFILMS Desktop (Windows x64 .exe & macOS arm64/x86_64 .dmg)
 
 on:
   workflow_dispatch:
@@ -11,6 +11,7 @@ permissions:
 
 jobs:
   build-windows:
+    name: Build Windows (x64 · 64-bit)
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
@@ -20,6 +21,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
+          architecture: "x64"
       - name: Install frontend & backend dependencies
         shell: pwsh
         run: |
@@ -41,13 +43,27 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: LUTFILMS-Windows-x64
+          if-no-files-found: error
           path: |
             dist/LUTFILMS_Setup_v*_x64.exe
             dist/LUTFILMS-v*-Windows-x64-Portable.zip
             dist/latest.json
 
   build-macos:
-    runs-on: macos-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: arm64
+            runner: macos-15
+            py_arch: arm64
+            label: "Apple Silicon arm64 · 64-bit"
+          - arch: x86_64
+            runner: macos-15-intel
+            py_arch: x64
+            label: "Intel x86_64 · 64-bit"
+    name: Build macOS (${{ matrix.label }})
+    runs-on: ${{ matrix.runner }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -56,20 +72,29 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
+          architecture: ${{ matrix.py_arch }}
       - name: Install frontend & backend dependencies
         run: |
+          uname -m
           npm ci --prefix frontend
           python3 -m venv backend/.venv
           backend/.venv/bin/python -m pip install --upgrade pip pyinstaller
           backend/.venv/bin/python -m pip install -r backend/requirements.txt
-      - name: Build & verify macOS LUTFILMS.app and drag-to-Applications .dmg
+      - name: Run frontend production build & backend pytest gate
+        run: |
+          npm run build --prefix frontend
+          backend/.venv/bin/python -m pytest -c backend/pytest.ini backend/tests -v
+      - name: Build & verify 64-bit macOS LUTFILMS.app and drag-to-Applications .dmg
+        env:
+          LUTFILMS_MACOS_ARCH: ${{ matrix.arch }}
         run: |
           chmod +x packaging/build_macos.sh
-          ./packaging/build_macos.sh
+          bash packaging/build_macos.sh --skip-frontend
       - uses: actions/upload-artifact@v4
         with:
-          name: LUTFILMS-macOS-DMG
-          path: dist/LUTFILMS-v*-macOS-*.dmg
+          name: LUTFILMS-macOS-${{ matrix.arch }}
+          if-no-files-found: error
+          path: dist/LUTFILMS-v*-macOS-${{ matrix.arch }}.dmg
 
   publish-github-release:
     if: startsWith(github.ref, 'refs/tags/v')
@@ -87,5 +112,6 @@ jobs:
           files: |
             release_assets/LUTFILMS_Setup_v*_x64.exe
             release_assets/LUTFILMS-v*-Windows-x64-Portable.zip
-            release_assets/LUTFILMS-v*-macOS-*.dmg
+            release_assets/LUTFILMS-v*-macOS-arm64.dmg
+            release_assets/LUTFILMS-v*-macOS-x86_64.dmg
             release_assets/latest.json

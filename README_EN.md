@@ -7,7 +7,7 @@
 <p>
   <a href="./LICENSE"><img src="https://img.shields.io/badge/License-Apache_2.0-B84232?style=flat-square" alt="Apache-2.0 License" /></a>
   <a href="https://github.com/MrDannyWu/lutfilms/releases"><img src="https://img.shields.io/badge/Release-v2.6.1-2C3038?style=flat-square" alt="Release v2.6.1" /></a>
-  <img src="https://img.shields.io/badge/Platform-Windows_x64_%7C_macOS-2C3038?style=flat-square" alt="Windows and macOS" />
+  <img src="https://img.shields.io/badge/Platform-Windows_x64_%7C_macOS_arm64_%26_x86__64-2C3038?style=flat-square" alt="Windows x64 and macOS arm64/x86_64" />
   <img src="https://img.shields.io/badge/Pipeline-380--780nm_81%CE%BB_%C2%B7_16F_Linear_P3-8F6A36?style=flat-square" alt="81-Band Spectral 16F Linear P3" />
 </p>
 
@@ -44,7 +44,7 @@
 ## Quick Start
 
 ### 1. Standalone Native Desktop App (Recommended)
-Download the latest prebuilt **Windows Single-File Setup Installer (`LUTFILMS_Setup_v2.6.1_x64.exe`)** or **macOS Disk Image (`LUTFILMS-v2.6.1-macOS.dmg`)** from **[GitHub Releases](https://github.com/MrDannyWu/lutfilms/releases)**.
+Download the latest prebuilt **64-bit Windows Single-File Setup Installer (`LUTFILMS_Setup_v2.6.1_x64.exe`)** or **64-bit macOS Disk Images (`LUTFILMS-v2.6.1-macOS-arm64.dmg` for Apple Silicon M1–M4 / `LUTFILMS-v2.6.1-macOS-x86_64.dmg` for Intel Macs)** from **[GitHub Releases](https://github.com/MrDannyWu/lutfilms/releases)**.
 
 ### 2. Run or Package from Source
 

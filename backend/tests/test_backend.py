@@ -1329,7 +1329,9 @@ def test_v2_6_1_bugfixes_float16_guard_platform_updates_and_log_diagnostics(tmp_
     assert float(unpacked_arr[0, 1, 1]) == 16.0
     assert float(unpacked_arr[0, 1, 2]) == 0.0
 
-    # 3. Platform-aware GitHub Releases installer asset selection (.dmg on darwin vs .exe on win32)
+    # 3. Platform & 64-bit CPU architecture-aware update asset selection (Windows x64 vs macOS arm64 vs macOS x86_64)
+    import platform as _platform
+
     gh_release = {
         "tag_name": "v2.7.0",
         "draft": False,
@@ -1343,20 +1345,46 @@ def test_v2_6_1_bugfixes_float16_guard_platform_updates_and_log_diagnostics(tmp_
                 "browser_download_url": "https://github.com/MrDannyWu/lutfilms/releases/download/v2.7.0/LUTFILMS_Setup_v2.7.0_x64.exe",
             },
             {
-                "name": "LUTFILMS-v2.7.0-macOS.dmg",
-                "browser_download_url": "https://github.com/MrDannyWu/lutfilms/releases/download/v2.7.0/LUTFILMS-v2.7.0-macOS.dmg",
+                "name": "LUTFILMS-v2.7.0-macOS-x86_64.dmg",
+                "browser_download_url": "https://github.com/MrDannyWu/lutfilms/releases/download/v2.7.0/LUTFILMS-v2.7.0-macOS-x86_64.dmg",
+            },
+            {
+                "name": "LUTFILMS-v2.7.0-macOS-arm64.dmg",
+                "browser_download_url": "https://github.com/MrDannyWu/lutfilms/releases/download/v2.7.0/LUTFILMS-v2.7.0-macOS-arm64.dmg",
             },
         ],
     }
+    static_manifest = {
+        "version": "2.7.0",
+        "publishedAt": "2026-12-30",
+        "downloadUrl": "https://github.com/MrDannyWu/lutfilms/releases/download/v2.7.0/LUTFILMS_Setup_v2.7.0_x64.exe",
+        "downloads": {
+            "windows_x64": "https://github.com/MrDannyWu/lutfilms/releases/download/v2.7.0/LUTFILMS_Setup_v2.7.0_x64.exe",
+            "macos_arm64": "https://github.com/MrDannyWu/lutfilms/releases/download/v2.7.0/LUTFILMS-v2.7.0-macOS-arm64.dmg",
+            "macos_x86_64": "https://github.com/MrDannyWu/lutfilms/releases/download/v2.7.0/LUTFILMS-v2.7.0-macOS-x86_64.dmg",
+        },
+        "releaseUrl": "https://github.com/MrDannyWu/lutfilms/releases/tag/v2.7.0",
+    }
+
     monkeypatch.setattr(sys, "platform", "darwin")
-    norm_mac = update_checker._normalize_remote_payload(gh_release, "https://api.github.com/repos/MrDannyWu/lutfilms/releases/latest")
-    assert norm_mac is not None
-    assert norm_mac["downloadUrl"].endswith(".dmg")
+    monkeypatch.setattr(_platform, "machine", lambda: "arm64")
+    norm_mac_arm = update_checker._normalize_remote_payload(gh_release, "https://api.github.com/repos/MrDannyWu/lutfilms/releases/latest")
+    assert norm_mac_arm is not None and norm_mac_arm["downloadUrl"].endswith("-macOS-arm64.dmg")
+    norm_manifest_arm = update_checker._normalize_remote_payload(static_manifest, "https://www.lutfilms.com/releases/latest.json")
+    assert norm_manifest_arm is not None and norm_manifest_arm["downloadUrl"].endswith("-macOS-arm64.dmg")
+
+    monkeypatch.setattr(_platform, "machine", lambda: "x86_64")
+    norm_mac_intel = update_checker._normalize_remote_payload(gh_release, "https://api.github.com/repos/MrDannyWu/lutfilms/releases/latest")
+    assert norm_mac_intel is not None and norm_mac_intel["downloadUrl"].endswith("-macOS-x86_64.dmg")
+    norm_manifest_intel = update_checker._normalize_remote_payload(static_manifest, "https://www.lutfilms.com/releases/latest.json")
+    assert norm_manifest_intel is not None and norm_manifest_intel["downloadUrl"].endswith("-macOS-x86_64.dmg")
 
     monkeypatch.setattr(sys, "platform", "win32")
+    monkeypatch.setattr(_platform, "machine", lambda: "AMD64")
     norm_win = update_checker._normalize_remote_payload(gh_release, "https://api.github.com/repos/MrDannyWu/lutfilms/releases/latest")
-    assert norm_win is not None
-    assert norm_win["downloadUrl"].endswith(".exe")
+    assert norm_win is not None and norm_win["downloadUrl"].endswith("_x64.exe")
+    norm_manifest_win = update_checker._normalize_remote_payload(static_manifest, "https://www.lutfilms.com/releases/latest.json")
+    assert norm_manifest_win is not None and norm_manifest_win["downloadUrl"].endswith("_x64.exe")
 
     # 4. Structured diagnostic summary, event filter, and privacy-redacted report export
     monkeypatch.setenv("LUTFILMS_DATA_DIR", str(tmp_path / "appdata_diag"))

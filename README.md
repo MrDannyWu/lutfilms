@@ -7,7 +7,7 @@
 <p>
   <a href="./LICENSE"><img src="https://img.shields.io/badge/License-Apache_2.0-B84232?style=flat-square" alt="Apache-2.0 License" /></a>
   <a href="https://github.com/MrDannyWu/lutfilms/releases"><img src="https://img.shields.io/badge/Release-v2.6.1-2C3038?style=flat-square" alt="Release v2.6.1" /></a>
-  <img src="https://img.shields.io/badge/Platform-Windows_x64_%7C_macOS-2C3038?style=flat-square" alt="Windows and macOS" />
+  <img src="https://img.shields.io/badge/Platform-Windows_x64_%7C_macOS_arm64_%26_x86__64-2C3038?style=flat-square" alt="Windows x64 and macOS arm64/x86_64" />
   <img src="https://img.shields.io/badge/Pipeline-380--780nm_81%CE%BB_%C2%B7_16F_Linear_P3-8F6A36?style=flat-square" alt="81-Band Spectral 16F Linear P3" />
 </p>
 
@@ -81,7 +81,7 @@
 powershell -NoProfile -ExecutionPolicy Bypass -File packaging\build_windows.ps1 -BuildInstaller
 ```
 
-在 macOS 上构建独立 `LUTFILMS.app` 与 `.dmg` 安装镜像：
+在 macOS 上构建 64 位独立 `LUTFILMS.app` 与 `.dmg` 安装镜像（自动按当前芯片架构产出 `macOS-arm64.dmg` 或 `macOS-x86_64.dmg`，GitHub Releases 自动并行编译两套 64 位版本）：
 
 ```bash
 chmod +x packaging/build_macos.sh && ./packaging/build_macos.sh

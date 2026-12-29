@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import os
+import platform
 import re
 import sys
 import time
@@ -129,6 +130,100 @@ def load_builtin_changelog(limit: int = 20) -> dict[str, Any]:
     }
 
 
+def _detect_macos_arch() -> str:
+    """Return 'arm64' on Apple Silicon Macs and 'x86_64' on 64-bit Intel Macs."""
+    mach = (platform.machine() or "").strip().lower()
+    if mach in ("arm64", "aarch64"):
+        return "arm64"
+    return "x86_64"
+
+
+def _resolve_manifest_download_url(raw: dict[str, Any], release_url: str) -> str:
+    """Pick the matching 64-bit installer URL from a `latest.json` static manifest."""
+    default_dl = str(raw.get("downloadUrl") or raw.get("url") or release_url).strip()
+    downloads = raw.get("downloads")
+    is_mac = sys.platform == "darwin"
+
+    if isinstance(downloads, dict):
+        if is_mac:
+            mac_key = "macos_arm64" if _detect_macos_arch() == "arm64" else "macos_x86_64"
+            cand = str(downloads.get(mac_key) or downloads.get("macos") or "").strip()
+            if cand:
+                return cand
+        else:
+            cand = str(downloads.get("windows_x64") or downloads.get("windows") or "").strip()
+            if cand:
+                return cand
+
+    if is_mac and default_dl.lower().endswith((".exe", ".msi")):
+        return release_url
+    if not is_mac and default_dl.lower().endswith((".dmg", ".pkg")):
+        return release_url
+    return default_dl or release_url
+
+
+def _select_github_release_asset_url(assets: list[Any], fallback_url: str) -> str:
+    """Select the exact OS & 64-bit CPU architecture installer from GitHub Releases assets."""
+    is_mac = sys.platform == "darwin"
+    if is_mac:
+        mac_arch = _detect_macos_arch()
+        arm_tokens = ("arm64", "aarch64", "apple-silicon", "applesilicon")
+        intel_tokens = ("x86_64", "x64", "amd64", "intel")
+        target_tokens = arm_tokens if mac_arch == "arm64" else intel_tokens
+        opposite_tokens = intel_tokens if mac_arch == "arm64" else arm_tokens
+
+        arch_dmg = ""
+        universal_dmg = ""
+        generic_dmg = ""
+        any_dmg = ""
+        mac_zip = ""
+
+        for asset in assets:
+            if not isinstance(asset, dict):
+                continue
+            burl = str(asset.get("browser_download_url") or "").strip()
+            name_low = str(asset.get("name") or "").lower()
+            if not burl:
+                continue
+            if name_low.endswith((".dmg", ".pkg")):
+                if not any_dmg:
+                    any_dmg = burl
+                if any(tok in name_low for tok in target_tokens):
+                    arch_dmg = burl
+                    break
+                if "universal" in name_low and not universal_dmg:
+                    universal_dmg = burl
+                elif not any(tok in name_low for tok in opposite_tokens) and not generic_dmg:
+                    generic_dmg = burl
+            elif name_low.endswith(".zip") and ("mac" in name_low or "darwin" in name_low or "osx" in name_low):
+                if any(tok in name_low for tok in target_tokens) or not mac_zip:
+                    mac_zip = burl
+
+        return arch_dmg or universal_dmg or generic_dmg or any_dmg or mac_zip or fallback_url
+
+    win_x64_exe = ""
+    any_exe = ""
+    win_zip = ""
+    for asset in assets:
+        if not isinstance(asset, dict):
+            continue
+        burl = str(asset.get("browser_download_url") or "").strip()
+        name_low = str(asset.get("name") or "").lower()
+        if not burl:
+            continue
+        if name_low.endswith((".exe", ".msi")):
+            if not any_exe:
+                any_exe = burl
+            if any(tok in name_low for tok in ("x64", "x86_64", "amd64", "win64")):
+                win_x64_exe = burl
+                break
+        elif name_low.endswith(".zip") and not win_zip:
+            if "mac" not in name_low and "darwin" not in name_low and "osx" not in name_low:
+                win_zip = burl
+
+    return win_x64_exe or any_exe or win_zip or fallback_url
+
+
 def _normalize_remote_payload(raw: dict[str, Any], source_url: str) -> dict[str, Any] | None:
     """Normalize either `latest.json` static manifest or GitHub Releases API JSON."""
     if not isinstance(raw, dict):
@@ -139,11 +234,12 @@ def _normalize_remote_payload(raw: dict[str, Any], source_url: str) -> dict[str,
         ver = raw["version"].strip().lstrip("vV")
         if parse_semver_tuple(ver) == (0, 0, 0):
             return None
+        release_url = str(raw.get("releaseUrl") or raw.get("htmlUrl") or DEFAULT_DOWNLOAD_PAGE_URL).strip()
         return {
             "version": ver,
             "publishedAt": str(raw.get("publishedAt") or raw.get("pub_date") or "").strip()[:10],
-            "downloadUrl": str(raw.get("downloadUrl") or raw.get("url") or DEFAULT_DOWNLOAD_PAGE_URL).strip(),
-            "releaseUrl": str(raw.get("releaseUrl") or raw.get("htmlUrl") or DEFAULT_DOWNLOAD_PAGE_URL).strip(),
+            "downloadUrl": _resolve_manifest_download_url(raw, release_url),
+            "releaseUrl": release_url,
             "notes": str(raw.get("notes") or "").strip(),
             "sha256": str(raw.get("sha256") or "").strip(),
             "source": "lutfilms.com" if "lutfilms.com" in source_url else "manifest",
@@ -157,31 +253,8 @@ def _normalize_remote_payload(raw: dict[str, Any], source_url: str) -> dict[str,
         if parse_semver_tuple(ver) == (0, 0, 0):
             return None
         html_url = str(raw.get("html_url") or DEFAULT_DOWNLOAD_PAGE_URL).strip()
-        dl_url = html_url
         assets = raw.get("assets")
-        if isinstance(assets, list):
-            is_mac = sys.platform == "darwin"
-            preferred_exts = (".dmg", ".pkg") if is_mac else (".exe", ".msi")
-            matched = ""
-            fallback_zip = ""
-            for asset in assets:
-                if isinstance(asset, dict):
-                    burl = str(asset.get("browser_download_url") or "").strip()
-                    name_low = str(asset.get("name") or "").lower()
-                    if not burl:
-                        continue
-                    if name_low.endswith(preferred_exts):
-                        matched = burl
-                        break
-                    if name_low.endswith(".zip") and not fallback_zip:
-                        if is_mac and ("mac" in name_low or "darwin" in name_low or "osx" in name_low):
-                            fallback_zip = burl
-                        elif not is_mac and "mac" not in name_low and "darwin" not in name_low:
-                            fallback_zip = burl
-            if matched:
-                dl_url = matched
-            elif fallback_zip:
-                dl_url = fallback_zip
+        dl_url = _select_github_release_asset_url(assets, html_url) if isinstance(assets, list) else html_url
         pub_raw = str(raw.get("published_at") or "").strip()
         return {
             "version": ver,

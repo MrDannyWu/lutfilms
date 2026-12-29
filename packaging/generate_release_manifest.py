@@ -30,7 +30,7 @@ def compute_sha256(file_path: Path) -> str:
     return h.hexdigest()
 
 
-def build_manifest(artifact_path: Path | None = None, base_download_url: str = "") -> dict[str, str]:
+def build_manifest(artifact_path: Path | None = None, base_download_url: str = "") -> dict[str, object]:
     version = (REPO_ROOT / "VERSION").read_text(encoding="utf-8").strip()
     changelog_md = (REPO_ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
     releases = parse_changelog_markdown(changelog_md)
@@ -67,6 +67,12 @@ def build_manifest(artifact_path: Path | None = None, base_download_url: str = "
         "version": version,
         "publishedAt": pub_date,
         "downloadUrl": f"{dl_base}/{fname}",
+        "downloads": {
+            "windows_x64": f"{dl_base}/LUTFILMS_Setup_v{version}_x64.exe",
+            "windows_portable_x64": f"{dl_base}/LUTFILMS-v{version}-Windows-x64-Portable.zip",
+            "macos_arm64": f"{dl_base}/LUTFILMS-v{version}-macOS-arm64.dmg",
+            "macos_x86_64": f"{dl_base}/LUTFILMS-v{version}-macOS-x86_64.dmg",
+        },
         "releaseUrl": release_url,
         "sha256": sha256,
         "notes": notes_summary,
