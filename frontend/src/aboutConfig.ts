@@ -35,8 +35,8 @@ export const ABOUT_INFO = {
   email: 'mrdanny1024@gmail.com',
   websiteLabel: 'www.lutfilms.com',
   websiteUrl: 'https://www.lutfilms.com',
-  githubLabel: 'github.com/DannyWu/lutfilms',
-  githubUrl: 'https://github.com/DannyWu/lutfilms',
+  githubLabel: 'github.com/MrDannyWu/lutfilms',
+  githubUrl: 'https://github.com/MrDannyWu/lutfilms',
   copyright: 'Copyright © 2026 DannyWu (www.lutfilms.com). Licensed under Apache-2.0.',
   trademarkDisclaimerCn:
     '本软件中提及的相机、镜头、胶卷与相纸品牌名称（如 Fujifilm、Kodak、Leica、Hasselblad、Sony、Zeiss、Nikon、Canon、Olympus、Minolta、Ricoh、Ilford、Polaroid 等）仅用于拍摄 EXIF 元数据指代与传统银盐感光度学术参照，相关商标与商号均归各自权利人所有。LUTFILMS · 潜影台是基于 Apache-2.0 协议发布的独立开源项目，与上述任何品牌不存在官方隶属、授权、背书或赞助关系。',

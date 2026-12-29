@@ -25,7 +25,7 @@ python -m venv .venv
 ```
 
 ### 1.3 前端热更新开发与生产分包构建
-[vite.config.ts](file:///i:/Workspace/Ai/lutfilms/frontend/vite.config.ts) 已配置 `/api` 开发代理至 `http://127.0.0.1:8765`，生产构建自动按 `vendor-react`、`vendor-jszip`、`optical-profiles` 与主工作站代码分包输出至 `backend/static/`：
+[vite.config.ts](../frontend/vite.config.ts) 已配置 `/api` 开发代理至 `http://127.0.0.1:8765`，生产构建自动按 `vendor-react`、`vendor-jszip`、`optical-profiles` 与主工作站代码分包输出至 `backend/static/`：
 
 ```powershell
 cd frontend
@@ -42,7 +42,7 @@ npm run build
 
 ## 2. 后端 REST API 完整接口契约
 
-所有路由定义于 [main.py](file:///i:/Workspace/Ai/lutfilms/backend/app/main.py)，经 `request_telemetry_middleware` 统一注入 `X-Request-Id` 与 `X-Process-Time-Ms` 响应头。
+所有路由定义于 [main.py](../backend/app/main.py)，经 `request_telemetry_middleware` 统一注入 `X-Request-Id` 与 `X-Process-Time-Ms` 响应头。
 
 ### 2.1 核心启动、首选项、缓存与工作区接口
 
@@ -115,7 +115,7 @@ npm run build
 
 ## 4. 结构化日志事件字典与故障排查指南
 
-代码位置：[backend/app/logger.py](file:///i:/Workspace/Ai/lutfilms/backend/app/logger.py)、[frontend/src/logger.ts](file:///i:/Workspace/Ai/lutfilms/frontend/src/logger.ts)
+代码位置：[backend/app/logger.py](../backend/app/logger.py)、[frontend/src/logger.ts](../frontend/src/logger.ts)
 
 - **开发态日志路径**：`backend/logs/lutfilms.log`
 - **桌面端日志路径**：
@@ -145,14 +145,14 @@ npm run build
 ## 5. 二次开发扩展指南
 
 ### 5.1 新增 81 波段物理胶片乳剂模型
-在 [spectral_engine.py](file:///i:/Workspace/Ai/lutfilms/backend/app/spectral_engine.py) 的 `SPECTRAL_FILMS` 字典中注册新的 `SpectralFilmSpec` 数据类实例，前端 `/api/bootstrap` 与 `光谱` 面板将自动识别并生成对应乳剂选项与推荐颗粒/红晕耦合值。
+在 [spectral_engine.py](../backend/app/spectral_engine.py) 的 `SPECTRAL_FILMS` 字典中注册新的 `SpectralFilmSpec` 数据类实例，前端 `/api/bootstrap` 与 `光谱` 面板将自动识别并生成对应乳剂选项与推荐颗粒/红晕耦合值。
 
 ### 5.2 新增内置潜影色典母本或扩展多语种
-- **新增内置色典**：在 [frontend/src/profiles/](file:///i:/Workspace/Ai/lutfilms/frontend/src/profiles) 对应品牌模块中追加 `FilmProfileSpec` 并汇总至 [filmProfiles.ts](file:///i:/Workspace/Ai/lutfilms/frontend/src/engine/filmProfiles.ts)，确保三原色校准矩阵每行权重之和恒等于 `1.0`（保证中性灰阶绝对零偏色）。
-- **新增界面语言**：在 [i18n.ts](file:///i:/Workspace/Ai/lutfilms/frontend/src/i18n.ts) 的 `UI_LANGUAGE_OPTIONS` 注册新语种条目并补充导航映射，首选项「外观与主题」语言下拉框会自动加载新选项。
+- **新增内置色典**：在 [frontend/src/profiles/](../frontend/src/profiles) 对应品牌模块中追加 `FilmProfileSpec` 并汇总至 [filmProfiles.ts](../frontend/src/engine/filmProfiles.ts)，确保三原色校准矩阵每行权重之和恒等于 `1.0`（保证中性灰阶绝对零偏色）。
+- **新增界面语言**：在 [i18n.ts](../frontend/src/i18n.ts) 的 `UI_LANGUAGE_OPTIONS` 注册新语种条目并补充导航映射，首选项「外观与主题」语言下拉框会自动加载新选项。
 
 ### 5.3 新增艺术画框版式（防碰撞三原则）
-在 [types.ts](file:///i:/Workspace/Ai/lutfilms/frontend/src/types.ts) 注册 `FrameStyleId` 并在 [frameRenderer.ts](file:///i:/Workspace/Ai/lutfilms/frontend/src/frames/frameRenderer.ts) 实现绘制逻辑时，必须严格遵守：
+在 [types.ts](../frontend/src/types.ts) 注册 `FrameStyleId` 并在 [frameRenderer.ts](../frontend/src/frames/frameRenderer.ts) 实现绘制逻辑时，必须严格遵守：
 1. 所有动态 EXIF / 标题文本必须通过 `drawFittedText(...)` 绘制，严禁裸调 `ctx.fillText`；
 2. 品牌矢量标志必须调用 `drawBrandEmblem(..., maxWidth)` 并按其返回的真实渲染宽度扣减同行文本可用宽度；
 3. 画框主图绘制完毕后必须记录精确归一化画幅矩形 `lastFramedPhotoRect`，以便画布裁剪、在场手柄、污点修复与九宫格签名水印 `1:1` 精准对齐。

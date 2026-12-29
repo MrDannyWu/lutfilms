@@ -1016,12 +1016,12 @@ def test_v23_changelog_parser_and_dual_source_update_checker(monkeypatch) -> Non
             {
                 "tag_name": "v2.3.0",
                 "published_at": "2026-12-22T08:00:00Z",
-                "html_url": "https://github.com/DannyWu/lutfilms/releases/tag/v2.3.0",
+                "html_url": "https://github.com/MrDannyWu/lutfilms/releases/tag/v2.3.0",
                 "body": "Current release",
                 "assets": [
                     {
                         "name": "LUTFILMS_Setup_v2.3.0_x64.exe",
-                        "browser_download_url": "https://github.com/DannyWu/lutfilms/releases/download/v2.3.0/LUTFILMS_Setup_v2.3.0_x64.exe",
+                        "browser_download_url": "https://github.com/MrDannyWu/lutfilms/releases/download/v2.3.0/LUTFILMS_Setup_v2.3.0_x64.exe",
                     }
                 ],
             },
@@ -1329,27 +1329,27 @@ def test_v2_6_1_bugfixes_float16_guard_platform_updates_and_log_diagnostics(tmp_
         "tag_name": "v2.7.0",
         "draft": False,
         "prerelease": False,
-        "html_url": "https://github.com/DannyWu/lutfilms/releases/tag/v2.7.0",
+        "html_url": "https://github.com/MrDannyWu/lutfilms/releases/tag/v2.7.0",
         "published_at": "2026-12-30T10:00:00Z",
         "body": "Optical release",
         "assets": [
             {
                 "name": "LUTFILMS_Setup_v2.7.0_x64.exe",
-                "browser_download_url": "https://github.com/DannyWu/lutfilms/releases/download/v2.7.0/LUTFILMS_Setup_v2.7.0_x64.exe",
+                "browser_download_url": "https://github.com/MrDannyWu/lutfilms/releases/download/v2.7.0/LUTFILMS_Setup_v2.7.0_x64.exe",
             },
             {
                 "name": "LUTFILMS-v2.7.0-macOS.dmg",
-                "browser_download_url": "https://github.com/DannyWu/lutfilms/releases/download/v2.7.0/LUTFILMS-v2.7.0-macOS.dmg",
+                "browser_download_url": "https://github.com/MrDannyWu/lutfilms/releases/download/v2.7.0/LUTFILMS-v2.7.0-macOS.dmg",
             },
         ],
     }
     monkeypatch.setattr(sys, "platform", "darwin")
-    norm_mac = update_checker._normalize_remote_payload(gh_release, "https://api.github.com/repos/DannyWu/lutfilms/releases/latest")
+    norm_mac = update_checker._normalize_remote_payload(gh_release, "https://api.github.com/repos/MrDannyWu/lutfilms/releases/latest")
     assert norm_mac is not None
     assert norm_mac["downloadUrl"].endswith(".dmg")
 
     monkeypatch.setattr(sys, "platform", "win32")
-    norm_win = update_checker._normalize_remote_payload(gh_release, "https://api.github.com/repos/DannyWu/lutfilms/releases/latest")
+    norm_win = update_checker._normalize_remote_payload(gh_release, "https://api.github.com/repos/MrDannyWu/lutfilms/releases/latest")
     assert norm_win is not None
     assert norm_win["downloadUrl"].endswith(".exe")
 
@@ -1376,13 +1376,34 @@ def test_v2_6_1_bugfixes_float16_guard_platform_updates_and_log_diagnostics(tmp_
     assert "TestPhotographer" not in report_txt
     assert _redact_user_paths("/Users/Alice/Pictures/DSC001.ARW") == "/Users/<USER>/Pictures/DSC001.ARW"
 
-    # 5. Documentation emoji-free & stale-path hygiene audit
+    # 5. Documentation emoji-free, GitHub relative-link & MrDannyWu/lutfilms hygiene audit
     repo_root = Path(__file__).resolve().parents[2]
+    assert "MrDannyWu/lutfilms" in update_checker.DEFAULT_GITHUB_RELEASE_API_URL
+    about_ts = (repo_root / "frontend" / "src" / "aboutConfig.ts").read_text(encoding="utf-8")
+    assert "https://github.com/MrDannyWu/lutfilms" in about_ts
+    assert "github.com/DannyWu/" not in about_ts
+
     emoji_re = re.compile(r"[\U0001F300-\U0001FAFF]")
-    for doc_rel in ("README.md", "CHANGELOG.md", "docs/ARCHITECTURE.md", "docs/DEVELOPMENT.md", "docs/USER_GUIDE.md"):
+    md_targets = (
+        "README.md",
+        "README_EN.md",
+        "CONTRIBUTING.md",
+        "SECURITY.md",
+        "AGENTS.md",
+        "CHANGELOG.md",
+        "THIRD_PARTY_NOTICES.md",
+        "docs/ARCHITECTURE.md",
+        "docs/DEVELOPMENT.md",
+        "docs/USER_GUIDE.md",
+        ".github/ISSUE_TEMPLATE/bug_report.md",
+        ".github/ISSUE_TEMPLATE/feature_request.md",
+    )
+    for doc_rel in md_targets:
         doc_text = (repo_root / doc_rel).read_text(encoding="utf-8")
         assert not emoji_re.search(doc_text), f"Emoji found in {doc_rel}"
         assert "i:\\Workspace\\Ai\\chromalab" not in doc_text, f"Stale chromalab path found in {doc_rel}"
+        assert "file:///i:" not in doc_text.lower(), f"Non-portable file:/// link found in {doc_rel}"
+        assert "github.com/DannyWu/" not in doc_text, f"Stale GitHub username found in {doc_rel}"
 
 
 

@@ -1,7 +1,7 @@
 """Generate static zero-server-cost `dist/latest.json` update manifest from VERSION & CHANGELOG.md.
 
 Host the generated `latest.json` at `https://www.lutfilms.com/releases/latest.json` (e.g. Cloudflare Pages
-or GitHub Pages) and upload release binaries to GitHub Releases (`https://github.com/DannyWu/lutfilms/releases`).
+or GitHub Pages) and upload release binaries to GitHub Releases (`https://github.com/MrDannyWu/lutfilms/releases`).
 """
 
 from __future__ import annotations
@@ -49,7 +49,7 @@ def build_manifest(artifact_path: Path | None = None, base_download_url: str = "
                 notes_lines.append(f"- {item}")
     notes_summary = "\n".join(notes_lines[:8])
 
-    release_url = f"https://github.com/DannyWu/lutfilms/releases/tag/v{version}"
+    release_url = f"https://github.com/MrDannyWu/lutfilms/releases/tag/v{version}"
     if artifact_path and artifact_path.is_file():
         fname = artifact_path.name
         sha256 = compute_sha256(artifact_path)
@@ -60,7 +60,7 @@ def build_manifest(artifact_path: Path | None = None, base_download_url: str = "
     dl_base = (
         base_download_url.rstrip("/")
         if base_download_url.strip()
-        else f"https://github.com/DannyWu/lutfilms/releases/download/v{version}"
+        else f"https://github.com/MrDannyWu/lutfilms/releases/download/v{version}"
     )
 
     return {

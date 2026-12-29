@@ -67,18 +67,18 @@ flowchart LR
 
 | 层级 | 核心模块 | 关键技术职责 |
 | :--- | :--- | :--- |
-| **宿主与桥接层** | [desktop_app.py](file:///i:/Workspace/Ai/lutfilms/backend/desktop_app.py) / [desktop_bridge.py](file:///i:/Workspace/Ai/lutfilms/backend/app/desktop_bridge.py) | Win32 `CoreWebView2` / macOS `WKWebView` 原生窗口宿主、单实例互斥与命令行文件转发、Win32 DWM 四主题标题栏同步、原生文件对话框与 `.lutfilmsproj` 注册表关联 |
-| **解码与缓存层** | [raw_decoder.py](file:///i:/Workspace/Ai/lutfilms/backend/app/raw_decoder.py) / [workspace_store.py](file:///i:/Workspace/Ai/lutfilms/backend/app/workspace_store.py) | LibRaw 16-bit `P3D65` 解拜耳、`uint16` `2×2` 抗锯齿整数盒式分箱、L3 缓存驻留分块 OKLab IDT、`NaN/Inf` 有限域净化、10 GB 默认磁盘 LRU 缓存块与秒开文件夹懒加载 |
-| **光谱与色度层** | [spectral_engine.py](file:///i:/Workspace/Ai/lutfilms/backend/app/spectral_engine.py) / [color_analyzer.py](file:///i:/Workspace/Ai/lutfilms/backend/app/color_analyzer.py) | 81波段朗伯-比尔卤化银与双色向相纸印相积分、Shades-of-Gray 白平衡估计、余弦点积七色段普查、OKLab K-Means 五色卡提取、正则化 Monge-Kantorovich 最优传输 LUT 反解 |
-| **GPU 显影层** | [spotHealEngine.ts](file:///i:/Workspace/Ai/lutfilms/frontend/src/engine/spotHealEngine.ts) / [webglRenderer.ts](file:///i:/Workspace/Ai/lutfilms/frontend/src/engine/webglRenderer.ts) | 16F 线性空间非破坏性灰尘祛斑、`RGBA16F` 多通道帧缓冲、8 层 `TEXTURE_2D_ARRAY` 局部蒙版、宽色域保持型四面体 $33^3$ 3D LUT 插值、Uniform 句柄哈希缓存与零堆分配渲染循环 |
-| **装裱与母版层** | [frameRenderer.ts](file:///i:/Workspace/Ai/lutfilms/frontend/src/frames/frameRenderer.ts) / [export_writer.py](file:///i:/Workspace/Ai/lutfilms/backend/app/export_writer.py) | 34 款防碰撞画框排版、18 款字形预测量矢量徽标、九宫格透明签名水印、PNG `tEXt` CRC-32 无损配方隐写、`4:4:4 JPEG / PNG / TIFF` Bradford D50 `Display P3` ICC 与 300 DPI 画册 PDF 封装 |
-| **可观测性层** | [backend/app/logger.py](file:///i:/Workspace/Ai/lutfilms/backend/app/logger.py) / [frontend/src/logger.ts](file:///i:/Workspace/Ai/lutfilms/frontend/src/logger.ts) | `5 MB × 4` 自动轮转结构化文件日志、前后端双环形缓冲区时序去重聚合、WebGL 上下文丢失与未捕获异常自动回传、路径脱敏一键诊断包导出 |
+| **宿主与桥接层** | [desktop_app.py](../backend/desktop_app.py) / [desktop_bridge.py](../backend/app/desktop_bridge.py) | Win32 `CoreWebView2` / macOS `WKWebView` 原生窗口宿主、单实例互斥与命令行文件转发、Win32 DWM 四主题标题栏同步、原生文件对话框与 `.lutfilmsproj` 注册表关联 |
+| **解码与缓存层** | [raw_decoder.py](../backend/app/raw_decoder.py) / [workspace_store.py](../backend/app/workspace_store.py) | LibRaw 16-bit `P3D65` 解拜耳、`uint16` `2×2` 抗锯齿整数盒式分箱、L3 缓存驻留分块 OKLab IDT、`NaN/Inf` 有限域净化、10 GB 默认磁盘 LRU 缓存块与秒开文件夹懒加载 |
+| **光谱与色度层** | [spectral_engine.py](../backend/app/spectral_engine.py) / [color_analyzer.py](../backend/app/color_analyzer.py) | 81波段朗伯-比尔卤化银与双色向相纸印相积分、Shades-of-Gray 白平衡估计、余弦点积七色段普查、OKLab K-Means 五色卡提取、正则化 Monge-Kantorovich 最优传输 LUT 反解 |
+| **GPU 显影层** | [spotHealEngine.ts](../frontend/src/engine/spotHealEngine.ts) / [webglRenderer.ts](../frontend/src/engine/webglRenderer.ts) | 16F 线性空间非破坏性灰尘祛斑、`RGBA16F` 多通道帧缓冲、8 层 `TEXTURE_2D_ARRAY` 局部蒙版、宽色域保持型四面体 $33^3$ 3D LUT 插值、Uniform 句柄哈希缓存与零堆分配渲染循环 |
+| **装裱与母版层** | [frameRenderer.ts](../frontend/src/frames/frameRenderer.ts) / [export_writer.py](../backend/app/export_writer.py) | 34 款防碰撞画框排版、18 款字形预测量矢量徽标、九宫格透明签名水印、PNG `tEXt` CRC-32 无损配方隐写、`4:4:4 JPEG / PNG / TIFF` Bradford D50 `Display P3` ICC 与 300 DPI 画册 PDF 封装 |
+| **可观测性层** | [backend/app/logger.py](../backend/app/logger.py) / [frontend/src/logger.ts](../frontend/src/logger.ts) | `5 MB × 4` 自动轮转结构化文件日志、前后端双环形缓冲区时序去重聚合、WebGL 上下文丢失与未捕获异常自动回传、路径脱敏一键诊断包导出 |
 
 ---
 
 ## 2. 81波段（380nm–780nm）物理光谱化学印相引擎
 
-代码位置：[spectral_engine.py](file:///i:/Workspace/Ai/lutfilms/backend/app/spectral_engine.py)
+代码位置：[spectral_engine.py](../backend/app/spectral_engine.py)
 
 传统静态 LUT 将「底片 + 药水 + 冲扫」固化为不可拆分的黑盒映射，无法还原真实暗房中迫冲显影、跳漂留银或拧动放大机双色向滤光头时的非对角光谱交叉吸收。LUTFILMS 对 $33^3 = 35,937$ 个三维色度格点（外加第 `35,938` 号 `18%` 中灰自动校平基准点）在纯 `Float32` 矩阵流形上执行 81 波段物理积分：
 
@@ -99,7 +99,7 @@ flowchart LR
 
 ## 3. 相机原生 RAW 16-bit 宽色域解码与 L3 缓存分块 IDT 架构
 
-代码位置：[raw_decoder.py](file:///i:/Workspace/Ai/lutfilms/backend/app/raw_decoder.py)
+代码位置：[raw_decoder.py](../backend/app/raw_decoder.py)
 
 1. **高光无损解拜耳与 `uint16` 抗锯齿整数金字塔降采样**：
    调用 `raw.postprocess(use_camera_wb=True, no_auto_bright=True, output_bps=16, output_color=rawpy.ColorSpace.P3D65, gamma=(1, 1), highlight_mode=rawpy.HighlightMode.Clip)` 直接获取全传感器分辨率 16-bit 线性 `Display P3` 数据（避免 `HighlightMode.Blend` 造成亮部去饱和发灰）。在记录真实传感器原始宽高 `originalWidth × originalHeight` 后，当目标预览边长 `max_edge` 小于原片尺寸一半时，直接在 `uint16` 域执行 `2×2` 无损整数盒式分箱（`uint32` 累加右移 2 位），将 24MP–60MP RAW 预览解码耗时降低近一个数量级。
@@ -116,7 +116,7 @@ flowchart LR
 
 ## 4. 16-Bit 线性空间非破坏性污点与灰尘修复架构
 
-代码位置：[spotHealEngine.ts](file:///i:/Workspace/Ai/lutfilms/frontend/src/engine/spotHealEngine.ts)、[SpotHealStageOverlay.tsx](file:///i:/Workspace/Ai/lutfilms/frontend/src/components/SpotHealStageOverlay.tsx)
+代码位置：[spotHealEngine.ts](../frontend/src/engine/spotHealEngine.ts)、[SpotHealStageOverlay.tsx](../frontend/src/components/SpotHealStageOverlay.tsx)
 
 与传统在最终 8-bit sRGB 成片上涂抹的修补工具不同，LUTFILMS 将污点修复严格置于 **16-bit `Linear Display-P3 Float16` 上游（所有光学漫射与颗粒之前）**：
 1. **双层同心环 16 方向梯度连续自动寻源**：用户点击灰尘斑 $(x_t, y_t)$ 时，算法在 `2.4r` 与 `3.8r` 双层同心环共 32 个候选邻域采样周界像素，综合评估周界均方色差、内部梯度平滑度（避开强边缘线条跨接）与已有修复斑块冲突惩罚，自动锁定最优无尘采样源 $(x_s, y_s)$。
@@ -129,7 +129,7 @@ flowchart LR
 
 ## 5. WebGL2 十一阶实时多通道空间光学着色管线
 
-代码位置：[webglRenderer.ts](file:///i:/Workspace/Ai/lutfilms/frontend/src/engine/webglRenderer.ts)
+代码位置：[webglRenderer.ts](../frontend/src/engine/webglRenderer.ts)
 
 ```mermaid
 flowchart TD
@@ -155,7 +155,7 @@ flowchart TD
 
 ## 6. 外部 `.cube` 永久仓库、文件夹工作区与便携工程持久化
 
-代码位置：[customLutStore.ts](file:///i:/Workspace/Ai/lutfilms/frontend/src/engine/customLutStore.ts)、[colorMath.ts](file:///i:/Workspace/Ai/lutfilms/frontend/src/engine/colorMath.ts)、[workspace_store.py](file:///i:/Workspace/Ai/lutfilms/backend/app/workspace_store.py)
+代码位置：[customLutStore.ts](../frontend/src/engine/customLutStore.ts)、[colorMath.ts](../frontend/src/engine/colorMath.ts)、[workspace_store.py](../backend/app/workspace_store.py)
 
 1. **任意尺寸 `.cube` 三线性重采样与 IndexedDB 永久仓库**：
    `parseCubeLutFile` 支持解析含 `DOMAIN_MIN / DOMAIN_MAX` 的 `17³`–`65³` 标准 `.cube` 文件，并通过精确三线性插值统一归一化至标准 `33³` 浮点晶格，持久化存储于本地 `IndexedDB`（`lutfilms_custom_lut_vault_v1`）。应用冷启动时通过 `Promise.allSettled([apiFetchBootstrap(), loadAllCustomLutsFromVault()])` 并行水合服务端会话与本地 LUT 仓库，确保恢复工作现场与生成 `192×128` 接触印相缩略图时零时序竞态。
@@ -168,7 +168,7 @@ flowchart TD
 
 ## 7. 防碰撞矢量装裱、九宫格签名水印与宽色域母版封装
 
-代码位置：[brandLogos.ts](file:///i:/Workspace/Ai/lutfilms/frontend/src/frames/brandLogos.ts)、[frameRenderer.ts](file:///i:/Workspace/Ai/lutfilms/frontend/src/frames/frameRenderer.ts)、[watermarkStore.ts](file:///i:/Workspace/Ai/lutfilms/frontend/src/engine/watermarkStore.ts)、[export_writer.py](file:///i:/Workspace/Ai/lutfilms/backend/app/export_writer.py)
+代码位置：[brandLogos.ts](../frontend/src/frames/brandLogos.ts)、[frameRenderer.ts](../frontend/src/frames/frameRenderer.ts)、[watermarkStore.ts](../frontend/src/engine/watermarkStore.ts)、[export_writer.py](../backend/app/export_writer.py)
 
 1. **绘制前字形精确测量（`computeExactLogoWidth` & `drawFittedText`）**：18 款相机与胶片矢量徽标在绘制前精确计算真实像素总宽并动态扣减邻近参数栏文字预算；超长镜头名先在 `100% -> 62%` 平滑缩字再二分截断，34 款单图与多联画框（双联/三联/马格南接触印相表，均完整联动各副片自身的污点修复与局部蒙版）在任意纵横比下零重叠碰撞。
 2. **九宫格个人透明签名水印（`drawSignatureWatermarkOverlay`）**：无论是否启用外围艺术画框，均可在裸片直出或画框内画幅的九宫格任意方位压印透明 `PNG/SVG` 签名（内置矢量手写签名与朱砂篆印生成器），支持采样局部底图亮度自动反色的「智能明暗反色墨水」与新片导入自动套用记忆。
@@ -178,7 +178,7 @@ flowchart TD
 
 ## 8. 跨平台原生独立桌面宿主与零依赖安装包架构
 
-代码位置：[desktop_app.py](file:///i:/Workspace/Ai/lutfilms/backend/desktop_app.py)、[build_native_win_installer.py](file:///i:/Workspace/Ai/lutfilms/packaging/build_native_win_installer.py)、[update_checker.py](file:///i:/Workspace/Ai/lutfilms/backend/app/update_checker.py)
+代码位置：[desktop_app.py](../backend/desktop_app.py)、[build_native_win_installer.py](../packaging/build_native_win_installer.py)、[update_checker.py](../backend/app/update_checker.py)
 
 1. **同进程低延迟原生 GUI 宿主**：Windows 采用 `pywebview + Edge CoreWebView2` 原生 Win32 窗体（冷启动读取 `SPI_GETWORKAREA` 智能适配屏幕工作区尺寸，并通过 `DwmSetWindowAttribute` 实时同步 `银盐钛灰 / 美术馆亚麻 / 透射灯箱 / 经典曜石` 四套主题的原生系统标题栏底色与明暗按钮）；macOS 采用 `Cocoa NSWindow + WKWebView` 原生 `.app` 包；同时提供 `Tauri v2` Rust 原生宿主兼容层。
 2. **零外部依赖单文件图形安装向导**：`build_native_win_installer.py` 调用 Windows 系统内置 C# 编译器将 `PyInstaller` 产物与 `LICENSE / THIRD_PARTY_NOTICES.md` 编译为自带 SHA-256 自校验、`.lutfilmsproj` 文件关联、桌面快捷方式与干净卸载器的单文件暗色安装程序 `LUTFILMS_Setup_v2.6.1_x64.exe`。
@@ -188,7 +188,7 @@ flowchart TD
 
 ## 9. 结构化可观测性、前后端日志聚合与隐私脱敏诊断体系
 
-代码位置：[backend/app/logger.py](file:///i:/Workspace/Ai/lutfilms/backend/app/logger.py)、[frontend/src/logger.ts](file:///i:/Workspace/Ai/lutfilms/frontend/src/logger.ts)
+代码位置：[backend/app/logger.py](../backend/app/logger.py)、[frontend/src/logger.ts](../frontend/src/logger.ts)
 
 1. **三级后端日志管线**：统一挂载 `5 MB × 4` 自动轮转 UTF-8 文件处理器（`lutfilms.log` ~ `lutfilms.log.4`）、标准错误流处理器与容量 `500` 条带单调递增序号 `seq` 及异常堆栈捕获的内存环形缓冲区（`RingBufferHandler`）。
 2. **前端异常捕获与时序去重聚合**：`installGlobalClientErrorHandlers` 自动监听全局 `error`、`unhandledrejection` 以及 WebGL2 画布的 `webglcontextlost / webglcontextrestored` 驱动事件；所有 `WARNING / ERROR` 级前端事件异步回传至 `/api/client-log` 落盘，并通过 `mergeDiagnosticLogs` 在首选项诊断面板与底部停靠日志抽屉中执行跨端去重与毫秒级倒序聚合。

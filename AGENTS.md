@@ -1,6 +1,6 @@
 # AGENTS.md — LUTFILMS · 潜影台开发规范、Git 自动提交与版本管理准则
 
-本规范是 **LUTFILMS · 潜影台**（项目根目录：`i:\Workspace\Ai\chromalab`）的最高工程准则。所有参与本仓库开发的 AI Agent 与开发者在编写代码、修改样式、更新文档及提交版本时，**必须严格遵守以下全部条款**。
+本规范是 **LUTFILMS · 潜影台**（官方仓库：`https://github.com/MrDannyWu/lutfilms`）的最高工程准则。所有参与本仓库开发的 AI Agent 与开发者在编写代码、修改样式、更新文档及提交版本时，**必须严格遵守以下全部条款**。
 
 ---
 
@@ -9,7 +9,7 @@
 1. **唯一应用名称**：中文名 **「潜影台」**，英文名 **`LUTFILMS`**（标准组合：**`LUTFILMS · 潜影台`**）。
 2. **词汇禁令**：代码、注释、UI 文案、预设描述、文档与 Git 提交记录中，**严禁出现**第三方竞品或旧版残留词汇（包括但不限于索尼系专有外观商号、特定社区作者 ID 或旧工程代号）。所有色彩母本统一使用自研命名体系（如 **「α 光矩谱系 / Alpha Prism Matrix」**、**「潜影色典」**）。
 3. **零 Emoji 铁律**：UI 界面、源代码、文档、日志及 Git Commit Message 中**严禁使用任何 Emoji 表情符号**，保持纯正徕卡/哈苏级精密光学仪器克制质感。
-4. **工作区边界**：所有开发与 Git 操作严格限定在 `i:\Workspace\Ai\chromalab` 目录内，严禁触碰上层工作区中的其他兄弟项目目录。
+4. **工作区边界**：所有开发与 Git 操作严格限定在当前 `lutfilms` 仓库根目录内，严禁触碰上层工作区中的其他兄弟项目目录。
 
 ---
 
@@ -51,7 +51,7 @@
 项目初始正式版本为 **`1.0.0`**（Git Tag：`v1.0.0`），后续严格按 `MAJOR.MINOR.PATCH` 演进：
 
 ### 3.1 版本真源同步清单（Single Source of Truth）
-仓库根目录下的 **[`VERSION`](file:///i:/Workspace/Ai/lutfilms/VERSION)** 文件是全栈运行时唯一版本真源（后端 `backend/app/version.py` 与前端 `frontend/vite.config.ts` 均自动读取该文件）。每次升级版本号时，必须同步更新以下三处：
+仓库根目录下的 **[`VERSION`](./VERSION)** 文件是全栈运行时唯一版本真源（后端 `backend/app/version.py` 与前端 `frontend/vite.config.ts` 均自动读取该文件）。每次升级版本号时，必须同步更新以下三处：
 1. `VERSION`（纯文本单行版本号，如 `1.1.0`）
 2. `frontend/package.json` 中的 `"version"` 字段（保持一致，如 `"1.1.0"`）
 3. `CHANGELOG.md`（在顶部新增 `[X.Y.Z] - YYYY-MM-DD` 章节，按 `Added / Changed / Fixed` 归纳变更）
@@ -63,7 +63,7 @@
    - 新增完整的暗房子系统、新光学算法、新导出管线或多模块功能包时，递增 `MINOR` 并将 `PATCH` 归零（如 `1.0.0` -> `1.1.0`）；
    - **必须执行正式发版动作**：更新 `VERSION` + `frontend/package.json` + `CHANGELOG.md` -> 重新 `npm run build` -> 提交 `chore(release): 发布 v1.x.0 版本` -> 创建附注标签：
      ```powershell
-     git -C i:\Workspace\Ai\chromalab tag -a v1.1.0 -m "Release v1.1.0: <核心特性概述>"
+     git tag -a v1.1.0 -m "Release v1.1.0: <核心特性概述>"
      ```
 3. **底层架构升级与大版本里程碑（`MAJOR`: `x.0.0`）**：
    - 核心渲染架构换代、配方协议重大升级或跨代产品重构时，递增 `MAJOR`（如 `1.x.y` -> `2.0.0`），同步必须打附注 Git Tag `v2.0.0`，同时在 `colorMath.ts` 的 `normalizeDevelopRecipe` 中做好历史 `.lutfilms.json` 与旧版 `.actinor.json` 配方的向后兼容自动迁移。
@@ -93,11 +93,11 @@
 
 ```powershell
 # 1. 前端严格 TypeScript 类型检查与生产静态包构建
-npm run build --prefix i:\Workspace\Ai\chromalab\frontend
+npm run build --prefix frontend
 
 # 2. 后端光谱物理、色度空间、EXIF/ICC 与 PDF 导出全量回归测试
-i:\Workspace\Ai\chromalab\backend\.venv\Scripts\python.exe -m pytest -c i:\Workspace\Ai\chromalab\backend\pytest.ini i:\Workspace\Ai\chromalab\backend\tests -v
+backend\.venv\Scripts\python.exe -m pytest -c backend\pytest.ini backend\tests -v
 
-# 3. 检查 Git 暂存区状态（确认无运行日志、无临时文件混入；Windows 磁盘跨权限目录附带 safe.directory 参数）
-git -c safe.directory=I:/Workspace/Ai/lutfilms -C i:\Workspace\Ai\chromalab status --short
+# 3. 检查 Git 暂存区状态（确认无运行日志、无临时文件混入）
+git status --short
 ```

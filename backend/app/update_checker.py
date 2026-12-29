@@ -17,8 +17,8 @@ from .runtime_paths import get_bundle_root
 from .version import APP_VERSION
 
 DEFAULT_PRIMARY_MANIFEST_URL = "https://www.lutfilms.com/releases/latest.json"
-DEFAULT_GITHUB_RELEASE_API_URL = "https://api.github.com/repos/DannyWu/lutfilms/releases/latest"
-DEFAULT_DOWNLOAD_PAGE_URL = "https://github.com/DannyWu/lutfilms/releases"
+DEFAULT_GITHUB_RELEASE_API_URL = "https://api.github.com/repos/MrDannyWu/lutfilms/releases/latest"
+DEFAULT_DOWNLOAD_PAGE_URL = "https://github.com/MrDannyWu/lutfilms/releases"
 
 
 def parse_semver_tuple(version_str: str) -> tuple[int, int, int]:
@@ -149,7 +149,7 @@ def _normalize_remote_payload(raw: dict[str, Any], source_url: str) -> dict[str,
             "source": "lutfilms.com" if "lutfilms.com" in source_url else "manifest",
         }
 
-    # Format B: GitHub Releases REST API (`/repos/DannyWu/lutfilms/releases/latest`)
+    # Format B: GitHub Releases REST API (`/repos/MrDannyWu/lutfilms/releases/latest`)
     if "tag_name" in raw and isinstance(raw.get("tag_name"), str):
         if raw.get("draft") or raw.get("prerelease"):
             return None

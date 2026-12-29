@@ -1,6 +1,6 @@
 # Third-Party Open-Source Notices, Scientific Attribution & Trademark Disclaimer
 
-**LUTFILMS · 潜影台** (`https://www.lutfilms.com` · `https://github.com/DannyWu/lutfilms`) gratefully acknowledges the following open-source libraries, fonts, public standards, and prior-art color-science projects:
+**LUTFILMS · 潜影台** (`https://www.lutfilms.com` · `https://github.com/MrDannyWu/lutfilms`) gratefully acknowledges the following open-source libraries, fonts, public standards, and prior-art color-science projects:
 
 ---
 

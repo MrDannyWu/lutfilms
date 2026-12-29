@@ -1,5 +1,20 @@
 # LUTFILMS · 潜影台 — 81波段光谱化学显影与16F宽色域装裱母版台
 
+<p>
+  <strong>简体中文</strong> · <a href="./README_EN.md">English</a> · <a href="https://www.lutfilms.com">官方网站 (www.lutfilms.com)</a> · <a href="https://github.com/MrDannyWu/lutfilms/releases">下载桌面客户端 (.exe / .dmg)</a> · <a href="./docs/ARCHITECTURE.md">81λ 光谱架构白皮书</a>
+</p>
+
+<p>
+  <a href="./LICENSE"><img src="https://img.shields.io/badge/License-Apache_2.0-B84232?style=flat-square" alt="Apache-2.0 License" /></a>
+  <a href="https://github.com/MrDannyWu/lutfilms/releases"><img src="https://img.shields.io/badge/Release-v2.6.1-2C3038?style=flat-square" alt="Release v2.6.1" /></a>
+  <img src="https://img.shields.io/badge/Platform-Windows_x64_%7C_macOS-2C3038?style=flat-square" alt="Windows and macOS" />
+  <img src="https://img.shields.io/badge/Pipeline-380--780nm_81%CE%BB_%C2%B7_16F_Linear_P3-8F6A36?style=flat-square" alt="81-Band Spectral 16F Linear P3" />
+</p>
+
+<p>
+  <img src="./website/assets/og-cover.jpg" alt="LUTFILMS · 潜影台 — 81波段物理光谱暗房与 16F 宽色域装裱母版工作站" width="100%" />
+</p>
+
 **LUTFILMS（潜影台）** 是一套面向摄影师、暗房印相师与电影调色师设计的本地化光学色彩科学与展览装裱母版工作站。系统摒弃通用型简单 RGB 滤镜叠加，采用 **「380nm–780nm（81波段·5nm步进）全链路光谱化学印相引擎 + 16-bit Linear Display P3 宽色域 GPU 着色管线」** 双核架构，在原生独立桌面端与本地浏览器中实现零延迟的相机原生 RAW 显影、暗房药水迫冲与双色向放大机相纸互易印相、空间层间 DIR 抑制剂效应、OKLCH 感知局部留色及防碰撞艺术画框母版输出。
 
 ---
@@ -52,7 +67,7 @@
 
 ### 方式一：Windows 一键启动（日常使用推荐）
 
-双击项目根目录下的 [启动.bat](file:///i:/Workspace/Ai/lutfilms/启动.bat)：
+双击项目根目录下的 [启动.bat](./启动.bat)：
 - 启动器会自动检测本地虚拟环境、寻找空闲端口（默认 `http://127.0.0.1:8765`），并在健康检查通过后自动在默认浏览器打开 **LUTFILMS · 潜影台** 工作站界面；
 - 关闭命令行窗口即可安全停止本地服务。
 
@@ -195,18 +210,18 @@ lutfilms/
 
 ## 文档导航
 
-0. **[工程规范与 Git 自动提交/版本准则 (`AGENTS.md`)](file:///i:/Workspace/Ai/lutfilms/AGENTS.md)**
+0. **[工程规范与 Git 自动提交/版本准则 (`AGENTS.md`)](./AGENTS.md)**
    规定 `LUTFILMS · 潜影台` 命名红线、按功能点原子化自动 `git commit` 规范、`1.0.0` 起步的 SemVer 版本同步机制与提交前测试门禁。
-1. **[系统架构与光学色彩科学设计 (`docs/ARCHITECTURE.md`)](file:///i:/Workspace/Ai/lutfilms/docs/ARCHITECTURE.md)**
+1. **[系统架构与光学色彩科学设计 (`docs/ARCHITECTURE.md`)](./docs/ARCHITECTURE.md)**
    深入解析前后端双核拓扑、81 波段朗伯-比尔光谱化学印相数学模型、GPU 空间 DIR 显影抑制剂耦合、16-bit Linear Display P3 管线、四面体 3D LUT 插值与防碰撞画框排版算法。
-2. **[开发者指南与 API 参考 (`docs/DEVELOPMENT.md`)](file:///i:/Workspace/Ai/lutfilms/docs/DEVELOPMENT.md)**
+2. **[开发者指南与 API 参考 (`docs/DEVELOPMENT.md`)](./docs/DEVELOPMENT.md)**
    涵盖开发环境搭建、REST API 请求/响应规范（含二进制光谱求解流接口）、扩展新乳剂光谱模型与新画框版式教程、结构化日志排障及自动化测试套件说明。
-3. **[功能详解与用户使用手册 (`docs/USER_GUIDE.md`)](file:///i:/Workspace/Ai/lutfilms/docs/USER_GUIDE.md)**
+3. **[功能详解与用户使用手册 (`docs/USER_GUIDE.md`)](./docs/USER_GUIDE.md)**
    面向摄影师与日常用户的完整操作手册：包含五维工作台导览、`02 光谱` 三阶化学暗房实战冲印指南、74 款潜影色典选片技巧、自动最佳影调、局部留色去杂色以及宽色域无损导出全流程。
 
 ---
 
 ## 开源许可与第三方商标非官方关联声明
 
-- **开源许可**：本项目源代码与官方发行版基于 **[Apache License 2.0](file:///i:/Workspace/Ai/lutfilms/LICENSE)** 协议免费开源，第三方依赖与学术先驱致敬详见 **[`THIRD_PARTY_NOTICES.md`](file:///i:/Workspace/Ai/lutfilms/THIRD_PARTY_NOTICES.md)**。
+- **开源许可**：本项目源代码与官方发行版基于 **[Apache License 2.0](./LICENSE)** 协议免费开源，第三方依赖与学术先驱致敬详见 **[`THIRD_PARTY_NOTICES.md`](./THIRD_PARTY_NOTICES.md)**。
 - **第三方商标非官方关联声明**：本软件及文档中提及的相机、镜头、胶卷、冲扫仪与相纸品牌名称（如 Fujifilm、Kodak、Leica、Hasselblad、Sony、Zeiss、Nikon、Canon、Olympus、Minolta、Ricoh、Pentax、Ilford、Polaroid 等）仅用于拍摄文件 EXIF 元数据客观指代与传统银盐感光度学术参照，相关商标均归各自权利人所有。**LUTFILMS · 潜影台** 为独立开源项目，与上述任何品牌不存在官方隶属、授权、背书或赞助关系。
