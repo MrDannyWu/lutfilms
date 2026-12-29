@@ -61,9 +61,7 @@ MASTER_PNG="${REPO_ROOT}/desktop/icons/icon.png"
 for sz in 16 32 128 256 512; do
   sips -z "${sz}" "${sz}" "${MASTER_PNG}" --out "${ICONSET_DIR}/icon_${sz}x${sz}.png" >/dev/null
   sz2=$((sz * 2))
-  if [[ "${sz2}" -le 512 ]]; then
-    sips -z "${sz2}" "${sz2}" "${MASTER_PNG}" --out "${ICONSET_DIR}/icon_${sz}x${sz}@2x.png" >/dev/null
-  fi
+  sips -z "${sz2}" "${sz2}" "${MASTER_PNG}" --out "${ICONSET_DIR}/icon_${sz}x${sz}@2x.png" >/dev/null
 done
 iconutil -c icns "${ICONSET_DIR}" -o "${REPO_ROOT}/desktop/icons/lutfilms.icns"
 
@@ -94,7 +92,20 @@ ln -s /Applications "${DMG_STAGE}/Applications"
 DMG_PATH="${REPO_ROOT}/dist/LUTFILMS-v${APP_VER}-macOS-${ARCH_TAG}.dmg"
 rm -f "${DMG_PATH}"
 echo "[5/5] Packaging drag-to-Applications macOS disk image (${DMG_PATH})..."
-hdiutil create -volname "LUTFILMS ${APP_VER}" -srcfolder "${DMG_STAGE}" -ov -format UDZO "${DMG_PATH}"
+HDI_OK=0
+for attempt in 1 2 3; do
+  if hdiutil create -volname "LUTFILMS ${APP_VER}" -srcfolder "${DMG_STAGE}" -ov -format UDZO "${DMG_PATH}"; then
+    HDI_OK=1
+    break
+  fi
+  echo "  hdiutil busy (attempt ${attempt}/3), retrying in 3s..."
+  rm -f "${DMG_PATH}"
+  sleep 3
+done
+if [[ "${HDI_OK}" -ne 1 ]]; then
+  echo "ERROR: Failed to create macOS DMG image at ${DMG_PATH}" >&2
+  exit 1
+fi
 rm -rf "${DMG_STAGE}"
 
 "${PYTHON_BIN}" "${REPO_ROOT}/packaging/generate_release_manifest.py" --artifact "${DMG_PATH}"

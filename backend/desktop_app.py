@@ -279,9 +279,12 @@ def _build_instant_boot_html(app_url: str, app_version: str, studio_theme: str =
 
 async def _asgi_get(asgi_app: Any, path: str) -> tuple[int, bytes]:
     """Execute a real in-process ASGI HTTP GET request through the full FastAPI middleware & router stack."""
+    import asyncio
+
     status_code = 500
     chunks: list[bytes] = []
     sent_req = False
+    disconnect_evt = asyncio.Event()
 
     scope = {
         "type": "http",
@@ -302,6 +305,8 @@ async def _asgi_get(asgi_app: Any, path: str) -> tuple[int, bytes]:
         if not sent_req:
             sent_req = True
             return {"type": "http.request", "body": b"", "more_body": False}
+        # Block per ASGI 3.0 spec so Starlette BaseHTTPMiddleware does not cancel async FileResponse mid-stream
+        await disconnect_evt.wait()
         return {"type": "http.disconnect"}
 
     async def send(message: dict[str, Any]) -> None:
@@ -313,7 +318,10 @@ async def _asgi_get(asgi_app: Any, path: str) -> tuple[int, bytes]:
             if body:
                 chunks.append(body)
 
-    await asgi_app(scope, receive, send)
+    try:
+        await asgi_app(scope, receive, send)
+    finally:
+        disconnect_evt.set()
     return status_code, b"".join(chunks)
 
 
