@@ -54,7 +54,7 @@
       stat4Sub: "矢量徽标 + 300DPI 画册",
 
       prismCaptionTop: "DURST DICHROIC ENLARGER HEAD · INTERACTIVE CAUSTIC",
-      prismCaptionHint: "移动光标改变入射准直光束角度 · 观察 380–780nm 色散响应",
+      prismCaptionHint: "移动光标调校准直光束与光圈环 · 点击可锁定色散角",
 
       sec1Index: "01 / IN-SITU PHOTOCHEMICAL CONTACT STAGE",
       sec1Title: "在场显影前后对比台",
@@ -229,7 +229,7 @@
       stat4Sub: "18 Vector Crests · 300DPI",
 
       prismCaptionTop: "DURST DICHROIC ENLARGER · LIVE CAUSTIC",
-      prismCaptionHint: "Glide cursor to tilt beam · 380–780nm dispersion",
+      prismCaptionHint: "Glide cursor to steer beam & aperture · Click to lock",
 
       sec1Index: "01 / IN-SITU PHOTOCHEMICAL CONTACT STAGE",
       sec1Title: "Live Before / After Photochemical Stage",

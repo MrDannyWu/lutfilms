@@ -196,7 +196,7 @@
                 <strong>为什么首次打开可能有系统提示？</strong> 潜影台坚持零云端账号追踪与 Apache-2.0 纯本地开源架构。Windows 首次启动安装向导若遇 SmartScreen 提示，点击「更多信息 → 仍要运行」即可；macOS 首次拖入 Applications 后若遇 Gatekeeper 提示，在「系统设置 → 隐私与安全性」点击「仍要打开」即可永久放行。
               </p>
               <div class="lf-sha-bar">
-                <span class="lf-sha-code" id="heroShaValue">SHA-256: c4f8ca74069ae4abba8cc0160ab7ae5d8d7fb3f1848de0c19c291a9c499b3fa4</span>
+                <span class="lf-sha-code" id="heroShaValue">SHA-256: d9e9864ef95bc948128c552f277088322357f31dbc3dab92829d221f8e40f1fa</span>
                 <button type="button" class="lf-mini-action" id="btnCopySha" data-i18n="btnCopySha">复制安装包 SHA-256</button>
               </div>
             </div>
@@ -227,15 +227,15 @@
         </div>
 
         <!-- Interactive Living 81λ Dichroic Enlarger Prism & Leica Aperture Barrel -->
-        <div class="lf-hero-optics-card">
+        <div class="lf-hero-optics-card" id="heroOpticsCard">
           <div class="lf-optics-head">
             <span data-i18n="prismCaptionTop">DURST DICHROIC ENLARGER HEAD · INTERACTIVE CAUSTIC</span>
             <span class="lf-optics-readout" id="prismLiveReadout">λ = 545 nm · f/2.8</span>
           </div>
-          <canvas id="heroOpticsCanvas" width="520" height="390"></canvas>
+          <canvas id="heroOpticsCanvas" width="520" height="420"></canvas>
           <div class="lf-optics-foot">
-            <span data-i18n="prismCaptionHint">移动光标改变入射准直光束角度 · 观察 380–780nm 色散响应</span>
-            <span>D_MAX 2.84</span>
+            <span data-i18n="prismCaptionHint">移动光标调校准直光束与光圈环 · 点击可锁定色散角</span>
+            <span id="prismDmaxReadout">D_MAX 2.84</span>
           </div>
         </div>
       </div>

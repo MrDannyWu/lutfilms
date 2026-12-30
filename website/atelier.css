@@ -760,9 +760,21 @@ select {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
+  gap: 8px;
   padding: 14px;
   position: relative;
   overflow: hidden;
+  user-select: none;
+  cursor: crosshair;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.lf-hero-optics-card:hover {
+  border-color: var(--line-strong);
+}
+
+.lf-hero-optics-card.is-locked {
+  border-color: var(--accent);
 }
 
 .lf-optics-head,
@@ -779,6 +791,8 @@ select {
   letter-spacing: 0.05em;
   color: var(--ink-3);
   z-index: 2;
+  flex-shrink: 0;
+  pointer-events: none;
 }
 
 .lf-optics-readout {
@@ -794,9 +808,12 @@ select {
 
 #heroOpticsCanvas {
   width: 100%;
-  height: 360px;
+  flex: 1 1 auto;
+  min-height: 360px;
+  height: auto;
   display: block;
   cursor: crosshair;
+  touch-action: pan-y;
 }
 
 /* ==================== SECTION HEADERS ==================== */

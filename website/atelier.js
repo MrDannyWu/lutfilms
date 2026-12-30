@@ -26,8 +26,16 @@
     return weight + " " + px + "px " + UI_FONT;
   }
 
-  function prepareHiDpi2D(canvas) {
+  function prepareHiDpi2D(canvas, fitCssBox) {
     var dpr = Math.min(2.25, Math.max(1, window.devicePixelRatio || 1));
+    if (fitCssBox) {
+      var cw = canvas.clientWidth;
+      var ch = canvas.clientHeight;
+      if (cw > 20 && ch > 20) {
+        canvas.__logicalW = cw;
+        canvas.__logicalH = ch;
+      }
+    }
     if (!canvas.__logicalW) {
       canvas.__logicalW = canvas.width;
       canvas.__logicalH = canvas.height;
@@ -64,7 +72,7 @@
     halationPct: 32, // 0 .. 100
     process: "c41",
     anatomyIdx: 0,
-    latestSha: "2c806564818c52238931d05e5e08475bbd79da7aa934ff000b0d5e95e1b8a703",
+    latestSha: "d9e9864ef95bc948128c552f277088322357f31dbc3dab92829d221f8e40f1fa",
     userImage: null,
     userImageMeta: "USER PLATE · LOCAL DIRECT IMPORT"
   };
@@ -193,15 +201,56 @@
   }
 
   // ==================== 2. LIVING HERO 81λ DICHROIC ENLARGER PRISM ====================
+  var heroCard = document.getElementById("heroOpticsCard") || (document.getElementById("heroOpticsCanvas") && document.getElementById("heroOpticsCanvas").parentElement);
   var heroCanvas = document.getElementById("heroOpticsCanvas");
   var prismReadout = document.getElementById("prismLiveReadout");
-  var heroPointer = { tx: 0.52, ty: 0.44, x: 0.52, y: 0.44, active: true };
+  var prismDmaxEl = document.getElementById("prismDmaxReadout");
+  var heroPointer = {
+    tx: 0.44,
+    ty: 0.44,
+    x: 0.44,
+    y: 0.44,
+    hovering: false,
+    locked: false,
+    active: true
+  };
 
-  if (heroCanvas) {
-    heroCanvas.addEventListener("pointermove", function (e) {
-      var r = heroCanvas.getBoundingClientRect();
-      heroPointer.tx = Math.max(0.05, Math.min(0.95, (e.clientX - r.left) / Math.max(1, r.width)));
-      heroPointer.ty = Math.max(0.05, Math.min(0.95, (e.clientY - r.top) / Math.max(1, r.height)));
+  function updateHeroPointerFromEvent(e) {
+    if (!heroCanvas || heroPointer.locked) return;
+    var r = heroCanvas.getBoundingClientRect();
+    if (r.width < 10 || r.height < 10) return;
+    heroPointer.tx = Math.max(0.03, Math.min(0.97, (e.clientX - r.left) / r.width));
+    heroPointer.ty = Math.max(0.04, Math.min(0.96, (e.clientY - r.top) / r.height));
+  }
+
+  var heroTargetEl = heroCard || heroCanvas;
+  if (heroTargetEl && heroCanvas) {
+    heroTargetEl.addEventListener("pointerenter", function (e) {
+      heroPointer.hovering = true;
+      updateHeroPointerFromEvent(e);
+    });
+    heroTargetEl.addEventListener("pointermove", function (e) {
+      heroPointer.hovering = true;
+      updateHeroPointerFromEvent(e);
+    });
+    heroTargetEl.addEventListener("pointerleave", function () {
+      heroPointer.hovering = false;
+    });
+    heroTargetEl.addEventListener("pointerdown", function (e) {
+      if (e.pointerType === "touch") {
+        heroPointer.locked = false;
+        heroPointer.hovering = true;
+        updateHeroPointerFromEvent(e);
+        return;
+      }
+      if (!heroPointer.locked) {
+        updateHeroPointerFromEvent(e);
+        heroPointer.locked = true;
+      } else {
+        heroPointer.locked = false;
+        updateHeroPointerFromEvent(e);
+      }
+      if (heroCard) heroCard.classList.toggle("is-locked", heroPointer.locked);
     });
 
     if ("IntersectionObserver" in window) {
@@ -210,7 +259,7 @@
           heroPointer.active = ent.isIntersecting;
         });
       });
-      obs.observe(heroCanvas);
+      obs.observe(heroTargetEl);
     }
   }
 
@@ -238,54 +287,81 @@
     if (!heroCanvas || !heroPointer.active) return;
 
     var tSec = (now || 0) * 0.001;
-    // Gentle autonomous breathing drift blended with cursor target
-    var breathX = Math.sin(tSec * 0.7) * 0.035;
-    var breathY = Math.cos(tSec * 0.55) * 0.03;
-    heroPointer.x += (heroPointer.tx + breathX - heroPointer.x) * 0.08;
-    heroPointer.y += (heroPointer.ty + breathY - heroPointer.y) * 0.08;
+    // Pause autonomous drift while cursor actively drives the optical bench so tracking feels 1:1 crisp
+    var driftScale = (heroPointer.hovering || heroPointer.locked) ? 0.0 : 1.0;
+    var breathX = Math.sin(tSec * 0.68) * 0.065 * driftScale;
+    var breathY = Math.cos(tSec * 0.52) * 0.075 * driftScale;
+    var lerpRate = heroPointer.hovering ? 0.22 : 0.07;
+    heroPointer.x += (Math.max(0.02, Math.min(0.98, heroPointer.tx + breathX)) - heroPointer.x) * lerpRate;
+    heroPointer.y += (Math.max(0.03, Math.min(0.97, heroPointer.ty + breathY)) - heroPointer.y) * lerpRate;
 
-    var hi = prepareHiDpi2D(heroCanvas);
+    var hi = prepareHiDpi2D(heroCanvas, true);
     var ctx = hi.ctx;
     var W = hi.w;
     var H = hi.h;
     var isLight = state.theme === "linen";
     var isSafe = state.theme === "safelight";
+    var accentHex = state.theme === "obsidian" ? "#d6a656" : (isLight ? "#a83b2d" : "#d84a38");
 
     ctx.clearRect(0, 0, W, H);
 
-    // Subtle millimeter coordinate grid & corner fiducials
+    // Full-bleed millimeter optical coordinate grid & corner fiducials (eliminates dead empty bands)
     var gridCol = isLight ? "rgba(30,26,20,0.065)" : isSafe ? "rgba(255,70,54,0.08)" : "rgba(230,236,248,0.045)";
     ctx.strokeStyle = gridCol;
     ctx.lineWidth = 1;
-    for (var gx = 26; gx < W; gx += 36) {
-      ctx.beginPath(); ctx.moveTo(gx, 12); ctx.lineTo(gx, H - 12); ctx.stroke();
+    var stepPx = 34;
+    for (var gx = 18; gx < W - 8; gx += stepPx) {
+      ctx.beginPath(); ctx.moveTo(gx, 8); ctx.lineTo(gx, H - 8); ctx.stroke();
     }
-    for (var gy = 22; gy < H; gy += 36) {
-      ctx.beginPath(); ctx.moveTo(12, gy); ctx.lineTo(W - 12, gy); ctx.stroke();
+    for (var gy = 16; gy < H - 8; gy += stepPx) {
+      ctx.beginPath(); ctx.moveTo(8, gy); ctx.lineTo(W - 8, gy); ctx.stroke();
     }
 
-    var cx = W * 0.47;
-    var cy = H * 0.49;
-    var ringR = 148;
-    var rotAngle = (heroPointer.x - 0.5) * 0.55;
+    // Precision L-shaped corner optical bench fiducial marks
+    var fidCol = isLight ? "rgba(34,29,22,0.28)" : "rgba(230,236,248,0.22)";
+    ctx.strokeStyle = fidCol;
+    ctx.lineWidth = 1.2;
+    [[10, 10, 1, 1], [W - 10, 10, -1, 1], [10, H - 10, 1, -1], [W - 10, H - 10, -1, -1]].forEach(function (c) {
+      ctx.beginPath();
+      ctx.moveTo(c[0], c[1] + c[3] * 11);
+      ctx.lineTo(c[0], c[1]);
+      ctx.lineTo(c[0] + c[2] * 11, c[1]);
+      ctx.stroke();
+    });
+
+    var minDim = Math.min(W, H);
+    var cx = W * 0.455;
+    var cy = H * 0.50;
+    var ringR = Math.max(118, Math.min(168, minDim * 0.365));
+    var rotAngle = (heroPointer.x - 0.5) * 1.48; // +/- 42 deg tactile lens barrel rotation
+    var prismTilt = (heroPointer.x - 0.5) * 0.34 + (0.5 - heroPointer.y) * 0.14;
+
+    // Top-center fixed Leica Vermilion index triangle for aperture ring
+    ctx.fillStyle = accentHex;
+    ctx.beginPath();
+    ctx.moveTo(cx - 4.5, cy - ringR - 17);
+    ctx.lineTo(cx + 4.5, cy - ringR - 17);
+    ctx.lineTo(cx, cy - ringR - 10);
+    ctx.closePath();
+    ctx.fill();
 
     // Engraved Leica/Zeiss Rotating Mechanical Lens Barrel Ring
     ctx.save();
     ctx.translate(cx, cy);
     ctx.rotate(rotAngle);
 
-    ctx.strokeStyle = isLight ? "rgba(34,29,22,0.22)" : isSafe ? "rgba(255,90,74,0.28)" : "rgba(230,236,248,0.18)";
-    ctx.lineWidth = 1.2;
+    ctx.strokeStyle = isLight ? "rgba(34,29,22,0.24)" : isSafe ? "rgba(255,90,74,0.30)" : "rgba(230,236,248,0.20)";
+    ctx.lineWidth = 1.25;
     ctx.beginPath();
     ctx.arc(0, 0, ringR, 0, Math.PI * 2);
     ctx.stroke();
 
     ctx.beginPath();
     ctx.arc(0, 0, ringR - 18, 0, Math.PI * 2);
-    ctx.strokeStyle = isLight ? "rgba(34,29,22,0.11)" : "rgba(230,236,248,0.08)";
+    ctx.strokeStyle = isLight ? "rgba(34,29,22,0.11)" : "rgba(230,236,248,0.085)";
     ctx.stroke();
 
-    // 72 Radial Barrel Degree Ticks + Aperture F-Stops
+    // 72 Radial Barrel Degree Ticks + Aperture F-Stops (auto-faded near right-hand caustic cone to prevent collision)
     var fStops = ["1.4", "2", "2.8", "4", "5.6", "8", "11", "16"];
     for (var i = 0; i < 72; i++) {
       var ang = (i / 72) * Math.PI * 2;
@@ -303,35 +379,55 @@
       if (isMajor) {
         var fIdx = (i / 9) % fStops.length;
         var worldAng = ang + rotAngle;
-        var isBottomHalf = Math.sin(worldAng) > 0.2;
+        var cosW = Math.cos(worldAng);
+        var sinW = Math.sin(worldAng);
+        // Smoothly attenuate f-stop labels passing right through the bright right-side dispersion fan
+        var inBeamZone = (cosW > 0.72 && Math.abs(sinW) < 0.62);
+        var lblAlpha = inBeamZone ? 0.16 : 0.68;
+        var isBottomHalf = sinW > 0.2;
         ctx.save();
+        ctx.fillStyle = isLight
+          ? "rgba(28,24,18," + lblAlpha + ")"
+          : "rgba(236,240,248," + lblAlpha + ")";
+        ctx.font = uiFont(490, 10);
+        ctx.textAlign = "center";
         if (isBottomHalf) {
           ctx.rotate(ang - Math.PI * 0.5);
-          ctx.fillStyle = isLight ? "rgba(28,24,18,0.65)" : "rgba(236,240,248,0.62)";
-          ctx.font = uiFont(480, 9.8);
-          ctx.textAlign = "center";
           ctx.fillText("f/" + fStops[fIdx], 0, ringR + 15);
         } else {
           ctx.rotate(ang + Math.PI * 0.5);
-          ctx.fillStyle = isLight ? "rgba(28,24,18,0.65)" : "rgba(236,240,248,0.62)";
-          ctx.font = uiFont(480, 9.8);
-          ctx.textAlign = "center";
-          ctx.fillText("f/" + fStops[fIdx], 0, -(ringR + 8));
+          ctx.fillText("f/" + fStops[fIdx], 0, -(ringR + 7));
         }
         ctx.restore();
       }
     }
     ctx.restore();
 
-    // Incident White Sensor Collimator Beam from Left
-    var srcX = 22;
-    var srcY = H * (0.24 + heroPointer.y * 0.34);
-    var hitX = cx - 28;
-    var hitY = cy - 6;
+    // Left Collimator Slit Rail & Movable Light Emitter
+    var srcX = 24;
+    var railTop = H * 0.14;
+    var railBot = H * 0.86;
+    var srcY = railTop + heroPointer.y * (railBot - railTop);
 
+    ctx.strokeStyle = isLight ? "rgba(34,29,22,0.18)" : "rgba(230,236,248,0.14)";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(srcX, railTop);
+    ctx.lineTo(srcX, railBot);
+    ctx.stroke();
+
+    //Prism Geometry & Physically Coupled Snell Refraction Coordinates
+    var pSize = Math.max(54, Math.min(72, ringR * 0.44));
+    var hitOffset = (heroPointer.y - 0.5) * pSize * 0.55;
+    var hitX = cx - pSize * 0.44 + prismTilt * 14;
+    var hitY = cy - 4 + hitOffset * 0.72;
+    var exitX = cx + pSize * 0.44 + prismTilt * 12;
+    var exitY = cy + 2 + hitOffset * 0.48;
+
+    // Incident White Collimator Beam from Left Emitter to Prism Entry Face
     var beamGrad = ctx.createLinearGradient(srcX, srcY, hitX, hitY);
-    beamGrad.addColorStop(0, isLight ? "rgba(40,35,28,0.05)" : "rgba(255,255,255,0.04)");
-    beamGrad.addColorStop(1, isLight ? "rgba(40,35,28,0.75)" : "rgba(255,252,244,0.92)");
+    beamGrad.addColorStop(0, isLight ? "rgba(40,35,28,0.18)" : "rgba(255,252,244,0.22)");
+    beamGrad.addColorStop(1, isLight ? "rgba(40,35,28,0.88)" : "rgba(255,252,244,0.96)");
     ctx.strokeStyle = beamGrad;
     ctx.lineWidth = 3.2;
     ctx.beginPath();
@@ -339,72 +435,87 @@
     ctx.lineTo(hitX, hitY);
     ctx.stroke();
 
+    // Glowing Emitter Aperture Node on Left Rail
+    ctx.fillStyle = accentHex;
+    ctx.beginPath();
+    ctx.arc(srcX, srcY, 4.2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = isLight ? "rgba(28,24,18,0.45)" : "rgba(255,255,255,0.65)";
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.arc(srcX, srcY, 7.5, 0, Math.PI * 2);
+    ctx.stroke();
+
     // Dispersed 81-Band Spectral Caustic Fan Exiting Prism to 35mm Negative Plane
-    var exitX = cx + 26;
-    var exitY = cy - 2;
-    var filmX = W - 52;
-    var spreadCenter = cy + 16 + (0.5 - heroPointer.y) * 58;
-    var spreadSpan = 142 + heroPointer.x * 36;
+    // Snell's Law: upward incident ray (srcY > hitY) exits higher and bends downward toward prism base
+    var filmX = W - 48;
+    var incidentSlope = (hitY - srcY) / Math.max(40, hitX - srcX);
+    var spreadCenter = Math.max(
+      H * 0.24,
+      Math.min(H * 0.78, exitY + 26 + incidentSlope * (filmX - exitX) * 0.52 + prismTilt * 38)
+    );
+    var spreadSpan = Math.min(H * 0.62, 126 + heroPointer.x * 68);
 
     ctx.save();
     if (!isLight) ctx.globalCompositeOperation = "screen";
-    var numBands = 32;
+    var numBands = 36;
     for (var b = 0; b < numBands; b++) {
       var frac = b / (numBands - 1);
       var nm = 380 + frac * 400;
       var targetY = spreadCenter - spreadSpan * 0.5 + frac * spreadSpan;
-      var alpha = isLight ? 0.34 : (isSafe ? 0.44 : 0.46);
+      var distToActive = Math.abs(frac - heroPointer.y);
+      var boost = distToActive < 0.06 ? 0.22 : 0.0;
+      var alpha = (isLight ? 0.36 : (isSafe ? 0.45 : 0.48)) + boost;
       var col = isSafe
         ? "rgba(" + Math.round(160 + frac * 95) + "," + Math.round(25 + frac * 45) + ",28," + alpha + ")"
-        : wavelengthToRgb(nm, alpha);
+        : wavelengthToRgb(nm, Math.min(0.88, alpha));
 
       ctx.strokeStyle = col;
-      ctx.lineWidth = 5.5;
+      ctx.lineWidth = distToActive < 0.045 ? 6.8 : 5.2;
       ctx.beginPath();
-      ctx.moveTo(exitX, exitY + (frac - 0.5) * 14);
-      ctx.quadraticCurveTo(cx + 105, exitY + (targetY - exitY) * 0.45, filmX, targetY);
+      ctx.moveTo(exitX, exitY + (frac - 0.5) * 15);
+      ctx.quadraticCurveTo(cx + (filmX - cx) * 0.46, exitY + (targetY - exitY) * 0.42, filmX, targetY);
       ctx.stroke();
     }
     ctx.restore();
 
     // Internal Refraction Beam inside Crystal Prism
     var intGrad = ctx.createLinearGradient(hitX, hitY, exitX, exitY);
-    intGrad.addColorStop(0, "rgba(255,255,255,0.85)");
-    intGrad.addColorStop(0.5, "rgba(120,210,255,0.65)");
-    intGrad.addColorStop(1, "rgba(255,140,85,0.75)");
+    intGrad.addColorStop(0, "rgba(255,255,255,0.90)");
+    intGrad.addColorStop(0.5, "rgba(130,215,255,0.72)");
+    intGrad.addColorStop(1, "rgba(255,145,88,0.82)");
     ctx.strokeStyle = intGrad;
-    ctx.lineWidth = 5;
+    ctx.lineWidth = 4.8;
     ctx.beginPath();
     ctx.moveTo(hitX, hitY);
     ctx.lineTo(exitX, exitY);
     ctx.stroke();
 
     // Crystalline Triangular Dichroic Prism Geometry
-    var pSize = 64;
     ctx.save();
     ctx.translate(cx, cy + 4);
-    ctx.rotate((heroPointer.x - 0.5) * 0.12);
+    ctx.rotate(prismTilt);
     ctx.beginPath();
     ctx.moveTo(0, -pSize);
-    ctx.lineTo(pSize * 0.92, pSize * 0.72);
-    ctx.lineTo(-pSize * 0.92, pSize * 0.72);
+    ctx.lineTo(pSize * 0.92, pSize * 0.74);
+    ctx.lineTo(-pSize * 0.92, pSize * 0.74);
     ctx.closePath();
 
     var pFill = ctx.createLinearGradient(-pSize, -pSize, pSize, pSize);
-    pFill.addColorStop(0, isLight ? "rgba(255,255,255,0.62)" : "rgba(255,255,255,0.13)");
+    pFill.addColorStop(0, isLight ? "rgba(255,255,255,0.66)" : "rgba(255,255,255,0.14)");
     pFill.addColorStop(1, isLight ? "rgba(190,182,168,0.28)" : "rgba(110,145,190,0.06)");
     ctx.fillStyle = pFill;
     ctx.fill();
     ctx.lineWidth = 1.6;
-    ctx.strokeStyle = isLight ? "rgba(28,24,18,0.55)" : "rgba(235,242,255,0.58)";
+    ctx.strokeStyle = isLight ? "rgba(28,24,18,0.58)" : "rgba(235,242,255,0.62)";
     ctx.stroke();
     ctx.restore();
 
     // Right Target: Illuminated 35mm Perforated Silver-Halide Film Strip Receiver
-    var stripTop = Math.max(24, spreadCenter - spreadSpan * 0.55);
-    var stripH = Math.min(H - 48, spreadSpan * 1.1);
-    ctx.fillStyle = isLight ? "rgba(28,25,21,0.88)" : "rgba(14,16,21,0.90)";
-    ctx.strokeStyle = isLight ? "rgba(28,25,21,0.45)" : "rgba(236,240,248,0.28)";
+    var stripTop = Math.max(18, spreadCenter - spreadSpan * 0.56);
+    var stripH = Math.min(H - 36, spreadSpan * 1.12);
+    ctx.fillStyle = isLight ? "rgba(28,25,21,0.88)" : "rgba(14,16,21,0.92)";
+    ctx.strokeStyle = isLight ? "rgba(28,25,21,0.48)" : "rgba(236,240,248,0.32)";
     ctx.lineWidth = 1.2;
     ctx.fillRect(filmX, stripTop, 28, stripH);
     ctx.strokeRect(filmX, stripTop, 28, stripH);
@@ -416,11 +527,42 @@
       ctx.fillRect(filmX + 19, sy, 5, 8);
     }
 
-    // Live Wavelength & Aperture Telemetry Readout
+    // Active Probed Wavelength Marker on the 35mm Film Strip + Live Cursor Crosshair
+    var activeNm = Math.round(380 + heroPointer.y * 400);
+    var probeY = spreadCenter - spreadSpan * 0.5 + heroPointer.y * spreadSpan;
+    var probeCol = isSafe ? "#ff4a3d" : wavelengthToRgb(activeNm, 0.95);
+    ctx.strokeStyle = probeCol;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(filmX - 7, probeY);
+    ctx.lineTo(filmX + 33, probeY);
+    ctx.stroke();
+
+    if (heroPointer.hovering || heroPointer.locked) {
+      var curX = heroPointer.x * W;
+      var curY = heroPointer.y * H;
+      ctx.save();
+      ctx.strokeStyle = heroPointer.locked ? accentHex : (isLight ? "rgba(28,24,18,0.36)" : "rgba(236,240,248,0.34)");
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.arc(curX, curY, heroPointer.locked ? 9 : 7, 0, Math.PI * 2);
+      ctx.moveTo(curX - 13, curY); ctx.lineTo(curX - 4, curY);
+      ctx.moveTo(curX + 4, curY); ctx.lineTo(curX + 13, curY);
+      ctx.moveTo(curX, curY - 13); ctx.lineTo(curX, curY - 4);
+      ctx.moveTo(curX, curY + 4); ctx.lineTo(curX, curY + 13);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Live Wavelength, Aperture & D_MAX Optical Density Telemetry Readouts
+    var fIdxNow = Math.min(7, Math.max(0, Math.floor(heroPointer.x * 8)));
     if (prismReadout) {
-      var activeNm = Math.round(380 + heroPointer.y * 400);
-      var fIdxNow = Math.min(7, Math.max(0, Math.floor(heroPointer.x * 8)));
-      prismReadout.textContent = "λ = " + activeNm + " nm · f/" + fStops[fIdxNow];
+      var lockSuffix = heroPointer.locked ? (state.lang === "en" ? " · LOCK" : " · 已锁定") : "";
+      prismReadout.textContent = "λ = " + activeNm + " nm · f/" + fStops[fIdxNow] + lockSuffix;
+    }
+    if (prismDmaxEl) {
+      var dMaxVal = (3.12 - fIdxNow * 0.11 - Math.abs(heroPointer.y - 0.42) * 0.18).toFixed(2);
+      prismDmaxEl.textContent = "D_MAX " + dMaxVal;
     }
   }
   requestAnimationFrame(animateHeroPrism);
