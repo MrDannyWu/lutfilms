@@ -203,7 +203,7 @@
       heroRailBot: "16F DISPLAY-P3",
       heroKickerCode: "PHOTOCHEMICAL DARKROOM WORKSTATION",
       heroKickerPlatform: "WINDOWS .EXE & MACOS .DMG · 100% OFFLINE LOCAL GPU",
-      heroTitleHtml: "Sensors record only where photons arrive;<br /><em>latent silver</em> endows time with physical density.",
+      heroTitleHtml: "Sensors record only where photons arrive;<br /><em>latent silver</em> gives time physical density.",
       heroQuote: "“From the 380nm violet threshold to 780nm deep crimson — let every digital camera RAW negative relive silver-halide sensitization, C-41 / ECN-2 push baths, Durst dichroic enlarger heads, and archival cotton rag printing right on your local GPU.”",
       btnWinMain: "Download Windows Installer (.exe)",
       btnWinSub: "v2.6.1 · 64-bit Native WebView2 · Apache-2.0 Free & Open Source",

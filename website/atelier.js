@@ -26,11 +26,11 @@
     return weight + " " + px + "px " + UI_FONT;
   }
 
-  function prepareHiDpi2D(canvas, fitCssBox) {
+  function prepareHiDpi2D(canvas, fitBoxEl) {
     var dpr = Math.min(2.25, Math.max(1, window.devicePixelRatio || 1));
-    if (fitCssBox) {
-      var cw = canvas.clientWidth;
-      var ch = canvas.clientHeight;
+    if (fitBoxEl) {
+      var cw = fitBoxEl.clientWidth;
+      var ch = fitBoxEl.clientHeight;
       if (cw > 20 && ch > 20) {
         canvas.__logicalW = cw;
         canvas.__logicalH = ch;
@@ -202,6 +202,7 @@
 
   // ==================== 2. LIVING HERO 81λ DICHROIC ENLARGER PRISM ====================
   var heroCard = document.getElementById("heroOpticsCard") || (document.getElementById("heroOpticsCanvas") && document.getElementById("heroOpticsCanvas").parentElement);
+  var heroStage = document.getElementById("heroOpticsStage");
   var heroCanvas = document.getElementById("heroOpticsCanvas");
   var prismReadout = document.getElementById("prismLiveReadout");
   var prismDmaxEl = document.getElementById("prismDmaxReadout");
@@ -216,8 +217,9 @@
   };
 
   function updateHeroPointerFromEvent(e) {
-    if (!heroCanvas || heroPointer.locked) return;
-    var r = heroCanvas.getBoundingClientRect();
+    var boxEl = heroStage || heroCanvas;
+    if (!boxEl || heroPointer.locked) return;
+    var r = boxEl.getBoundingClientRect();
     if (r.width < 10 || r.height < 10) return;
     heroPointer.tx = Math.max(0.03, Math.min(0.97, (e.clientX - r.left) / r.width));
     heroPointer.ty = Math.max(0.04, Math.min(0.96, (e.clientY - r.top) / r.height));
@@ -295,7 +297,7 @@
     heroPointer.x += (Math.max(0.02, Math.min(0.98, heroPointer.tx + breathX)) - heroPointer.x) * lerpRate;
     heroPointer.y += (Math.max(0.03, Math.min(0.97, heroPointer.ty + breathY)) - heroPointer.y) * lerpRate;
 
-    var hi = prepareHiDpi2D(heroCanvas, true);
+    var hi = prepareHiDpi2D(heroCanvas, heroStage || heroCanvas.parentElement);
     var ctx = hi.ctx;
     var W = hi.w;
     var H = hi.h;
