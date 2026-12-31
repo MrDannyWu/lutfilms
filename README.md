@@ -58,7 +58,7 @@
   - **100% 开源全功能免费开放**：完整开放全部 16F RAW 直解、81λ 光谱乳剂与迫冲药水库、8 层局部蒙版、`6400px` 无损 PNG/TIFF 与 300 DPI 画册 PDF 导出，无任何订阅锁、云端上传或激活码门禁；
   - **分轨知识产权保护**：自 `v2.7.0` 起主程序源码采用 **`GNU AGPL-3.0`**（防止闭源改皮售卖与闭源 SaaS 部署，并支持商业双授权），74 款色典、81λ 标定表与 34 款画框素材适用 **`CC BY-NC-ND 4.0`**（`ASSETS_LICENSE.md`）；历史发行版（`<= v2.6.1`）保留原 `Apache-2.0` 协议不变；
   - **内置防倒卖与出处验证**：唯一官方免费发布渠道为 `github.com/MrDannyWu/lutfilms` 与 `www.lutfilms.com`，并在启动引导、关于页面与导出诊断包中内置官方免费出处提示，严禁任何第三方有偿搬运倒卖。
-  - **Windows `.exe` / macOS `.dmg` 纯原生独立桌面架构**：提供无控制台黑框的纯原生独立桌面客户端（`dist/LUTFILMS/LUTFILMS.exe` / `启动桌面版.bat`）、单文件图形安装向导（`LUTFILMS_Setup_v2.6.1_x64.exe`）与 `Tauri v2` 原生 Sidecar 壳层（`desktop/src-tauri/`），支持单实例唤醒、原生系统「另存为」对话框、导出后一键定位成片、首次启动 30 秒聚光灯交互引导，以及便携式 **`.lutfilmsproj` 潜影工程归档**（`Ctrl+S / Ctrl+O` 或拖入画布秒级还原整套多图调色与手绘蒙版，兼容旧版 `.actinorproj`）。
+  - **Windows `.exe` / macOS `.dmg` 纯原生独立桌面架构**：提供无控制台黑框的纯原生独立桌面客户端（`dist/LUTFILMS/LUTFILMS.exe` / `启动桌面版.bat`）、单文件图形安装向导（`LUTFILMS_Setup_v2.7.0_x64.exe`）与 `Tauri v2` 原生 Sidecar 壳层（`desktop/src-tauri/`），支持单实例唤醒、原生系统「另存为」对话框、导出后一键定位成片、首次启动 30 秒聚光灯交互引导，以及便携式 **`.lutfilmsproj` 潜影工程归档**（`Ctrl+S / Ctrl+O` 或拖入画布秒级还原整套多图调色与手绘蒙版，兼容旧版 `.actinorproj`）。
 - **潜影配方分享卡（隐写 PNG / `.lutfilms.json`）、摄影集 Zine PDF 与宽色域母版封装**：
   - 支持导出嵌入完整拍摄 EXIF 与 `sRGB` / `Display P3` ICC v2.4 配置文件的 **4:4:4 JPEG**、**无损 PNG**、**归档 TIFF** 及批量 **ZIP**；
   - 支持导出内嵌无损 `LutFilmsRecipe` 数据块的 `1080×1520` 配方分享卡 PNG（拖回视口即可一键还原参数）及多页 300 DPI **摄影画册 Zine PDF**。
@@ -168,7 +168,7 @@ lutfilms/
 │   └── tests/
 │       └── test_backend.py        # 光谱物理、色度精度、开源合规、桌面桥接与工程归档全量单测
 ├── frontend/
-    ├── package.json               # 前端依赖配置 (lutfilms-optical-bench v2.6.1)
+    ├── package.json               # 前端依赖配置 (lutfilms-optical-bench v2.7.0)
     ├── public/donate/             # 微信 wechat.png / 支付宝 alipay.png 赞赏码静态目录
     └── src/
         ├── aboutConfig.ts         # 作者署名、官网/GitHub、赞赏通道、开源致敬与商标声明配置

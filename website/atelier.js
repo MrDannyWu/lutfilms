@@ -72,7 +72,7 @@
     halationPct: 32, // 0 .. 100
     process: "c41",
     anatomyIdx: 0,
-    latestSha: "d9e9864ef95bc948128c552f277088322357f31dbc3dab92829d221f8e40f1fa",
+    latestSha: "b4aa6d05cc6872835c2bef8c0dc15b6218cba2d0857795bb3e9a521bd03e1ed3",
     userImage: null,
     userImageMeta: "USER PLATE · LOCAL DIRECT IMPORT"
   };

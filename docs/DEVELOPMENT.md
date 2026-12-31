@@ -1,6 +1,6 @@
 # LUTFILMS · 潜影台 — 开发者指南、API 契约、性能基准与扩展手册
 
-本文档面向参与 **LUTFILMS（潜影台，`v2.6.1`）** 开源贡献、81波段光谱乳剂建模、3D LUT 色彩矩阵开发、画框版式扩展及跨平台桌面打包的工程师，涵盖本地开发环境、完整 REST API 契约、性能调优规范、结构化日志事件字典、自动化测试与双分支版本架构。
+本文档面向参与 **LUTFILMS（潜影台，`v2.7.0`）** 开源贡献、81波段光谱乳剂建模、3D LUT 色彩矩阵开发、画框版式扩展及跨平台桌面打包的工程师，涵盖本地开发环境、完整 REST API 契约、性能调优规范、结构化日志事件字典、自动化测试与双分支版本架构。
 
 ---
 
@@ -176,7 +176,7 @@ backend\.venv\Scripts\python.exe -m pytest -c backend\pytest.ini backend\tests -
 
 ### 6.3 跨平台独立桌面客户端一键打包
 ```powershell
-# Windows 一键构建免安装目录版 (dist\LUTFILMS\LUTFILMS.exe) + 单文件暗色图形安装向导 (dist\LUTFILMS_Setup_v2.6.1_x64.exe)
+# Windows 一键构建免安装目录版 (dist\LUTFILMS\LUTFILMS.exe) + 单文件暗色图形安装向导 (dist\LUTFILMS_Setup_v2.7.0_x64.exe)
 powershell -NoProfile -ExecutionPolicy Bypass -File packaging\build_windows.ps1 -BuildInstaller
 
 # 校验官方网站双语绑定、隐写配方卡与静态下载清单完整性

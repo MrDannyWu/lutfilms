@@ -44,7 +44,7 @@
 ## Quick Start
 
 ### 1. Standalone Native Desktop App (Recommended)
-Download the latest prebuilt **64-bit Windows Single-File Setup Installer (`LUTFILMS_Setup_v2.6.1_x64.exe`)** or **64-bit macOS Disk Images (`LUTFILMS-v2.6.1-macOS-arm64.dmg` for Apple Silicon M1–M4 / `LUTFILMS-v2.6.1-macOS-x86_64.dmg` for Intel Macs)** from **[GitHub Releases](https://github.com/MrDannyWu/lutfilms/releases)**.
+Download the latest prebuilt **64-bit Windows Single-File Setup Installer (`LUTFILMS_Setup_v2.7.0_x64.exe`)** or **64-bit macOS Disk Images (`LUTFILMS-v2.7.0-macOS-arm64.dmg` for Apple Silicon M1–M4 / `LUTFILMS-v2.7.0-macOS-x86_64.dmg` for Intel Macs)** from **[GitHub Releases](https://github.com/MrDannyWu/lutfilms/releases)**.
 
 ### 2. Run or Package from Source
 
