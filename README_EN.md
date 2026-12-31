@@ -103,3 +103,26 @@ chmod +x packaging/build_macos.sh && ./packaging/build_macos.sh
 - **Author**: Designed and engineered by **DannyWu** (`mrdanny1024@gmail.com` · [https://www.lutfilms.com](https://www.lutfilms.com) · [https://github.com/MrDannyWu/lutfilms](https://github.com/MrDannyWu/lutfilms)).
 - **Trademark Non-Affiliation Disclaimer**: All camera, lens, film stock, scanner, and photographic paper names referenced in LUTFILMS (including Fujifilm, Kodak, Leica, Hasselblad, Sony, Zeiss, Nikon, Canon, Olympus, OM System, Minolta, Ricoh, Pentax, Ilford, and Polaroid) are used solely for nominative EXIF metadata identification and sensitometric color-science reference. All trademarks belong to their respective owners. LUTFILMS is an independent open-source project and is not affiliated with, endorsed by, or sponsored by any of the aforementioned trademark holders.
 
+---
+
+## Support & Sponsorship
+
+**LUTFILMS** is independently crafted and maintained by **DannyWu** with zero ads, zero cloud tracking, and full darkroom features unlocked for free. If this workstation helps your photography workflow, consider starring the repository or leaving a voluntary tip below:
+
+<table>
+  <tr>
+    <td align="center">
+      <img src="./frontend/public/donate/wechat.png" alt="WeChat Tipping QR" width="210" /><br />
+      <strong>WeChat Pay (微信赞赏)</strong><br />
+      <sub>Scan to support ongoing 81-band darkroom R&amp;D</sub>
+    </td>
+    <td align="center">
+      <img src="./frontend/public/donate/alipay.png" alt="Alipay Tipping QR" width="210" /><br />
+      <strong>Alipay (支付宝)</strong><br />
+      <sub>Scan to buy the author a darkroom coffee</sub>
+    </td>
+  </tr>
+</table>
+
+- **Contact & Commercial Dual-Licensing**: `mrdanny1024@gmail.com` · [www.lutfilms.com](https://www.lutfilms.com) · [GitHub Issues](https://github.com/MrDannyWu/lutfilms/issues)
+

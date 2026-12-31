@@ -233,3 +233,26 @@ lutfilms/
   - **创意色彩与画框资产**：74 款潜影色典、81 波段标定参数表、34 款展览画框与官网设计资产适用 **[`ASSETS_LICENSE.md`](./ASSETS_LICENSE.md)**（`CC BY-NC-ND 4.0`），严禁提取转卖（摄影师使用本软件调色与装裱导出自己的摄影作品完全自由免费，不受限制）。
   - **归属与防篡改**：所有衍生分发必须完整保留 **[`NOTICE`](./NOTICE)** 与 **[`THIRD_PARTY_NOTICES.md`](./THIRD_PARTY_NOTICES.md)**；架构防逆向与确权清单详见 **[`docs/IP_AND_ARCHITECTURE_SECURITY.md`](./docs/IP_AND_ARCHITECTURE_SECURITY.md)**。
 - **第三方商标非官方关联声明**：本软件及文档中提及的相机、镜头、胶卷、冲扫仪与相纸品牌名称（如 Fujifilm、Kodak、Leica、Hasselblad、Sony、Zeiss、Nikon、Canon、Olympus、Minolta、Ricoh、Pentax、Ilford、Polaroid 等）仅用于拍摄文件 EXIF 元数据客观指代与传统银盐感光度学术参照，相关商标均归各自权利人所有。**LUTFILMS · 潜影台** 为独立开源项目，与上述任何品牌不存在官方隶属、授权、背书或赞助关系。
+
+---
+
+## 赞赏与支持作者（Sponsorship & Tipping）
+
+**LUTFILMS · 潜影台** 由独立开发者 **DannyWu** 设计与持续维护，坚持零云端上传、无广告与全功能免费开源。如果这座桌面光谱暗房曾助力过你的日常出片，欢迎点击右上角 **Star** 鼓励，或扫码请作者喝一杯暗房冲印咖啡（完全自愿）：
+
+<table>
+  <tr>
+    <td align="center">
+      <img src="./frontend/public/donate/wechat.png" alt="微信赞赏码" width="210" /><br />
+      <strong>微信赞赏 (WeChat)</strong><br />
+      <sub>扫码支持 81λ 光谱引擎与开源长期维护</sub>
+    </td>
+    <td align="center">
+      <img src="./frontend/public/donate/alipay.png" alt="支付宝收款码" width="210" /><br />
+      <strong>支付宝 (Alipay)</strong><br />
+      <sub>扫码请作者喝一杯暗房冲印咖啡</sub>
+    </td>
+  </tr>
+</table>
+
+- **交流与商业双授权咨询**：`mrdanny1024@gmail.com` · [www.lutfilms.com](https://www.lutfilms.com) · [GitHub Issues](https://github.com/MrDannyWu/lutfilms/issues)
