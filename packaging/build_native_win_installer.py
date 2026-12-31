@@ -290,7 +290,7 @@ namespace LutFilmsInstaller
             };
             Label badge = new Label
             {
-                Text = "v" + SystemIntegrator.AppVersion + "  ·  Apache-2.0 Open Source (x64)",
+                Text = "v" + SystemIntegrator.AppVersion + "  ·  AGPL-3.0 Open Source (x64)",
                 Font = new Font("Consolas", 9f, FontStyle.Regular),
                 ForeColor = Color.FromArgb(216, 74, 56),
                 AutoSize = true,
@@ -630,7 +630,7 @@ namespace LutFilmsInstaller
                             if (string.Equals(e.FullName, "LUTFILMS.exe", StringComparison.OrdinalIgnoreCase))
                                 hasExe = true;
                         }
-                        Console.WriteLine("{\"ok\": " + (hasExe ? "true" : "false") + ", \"entries\": " + za.Entries.Count + ", \"version\": \"" + SystemIntegrator.AppVersion + "\", \"license\": \"Apache-2.0\"}");
+                        Console.WriteLine("{\"ok\": " + (hasExe ? "true" : "false") + ", \"entries\": " + za.Entries.Count + ", \"version\": \"" + SystemIntegrator.AppVersion + "\", \"license\": \"AGPL-3.0\"}");
                         return hasExe ? 0 : 2;
                     }
                 }

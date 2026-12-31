@@ -18,8 +18,8 @@ Thank you for your interest in contributing to **LUTFILMS (`潜影台`)**! We we
 
 To keep LUTFILMS legally clean, visually refined, and rock-solid across Windows and macOS, every Pull Request must adhere to these project rules:
 
-1. **Apache-2.0 Clean-Room Compliance**:
-   - Do **not** copy GPL/AGPL source code or CC-BY-SA / proprietary vendor LUT datasets into the repository. All spectral curves and LUT matrices must be independently authored or derived from public color-science standards (CIE 1931, IEC 61966-2-1, OKLab).
+1. **Clean-Room & Dual-Track License Compliance**:
+   - Do **not** copy third-party proprietary LUT datasets or incompatible third-party code into the repository. All spectral curves and LUT matrices must be independently authored or derived from public color-science standards (CIE 1931, IEC 61966-2-1, OKLab). Contributions from `v2.7.0+` are accepted under the project's `GNU AGPL-3.0` + `ASSETS_LICENSE.md` terms.
 2. **UI & Code Typography Standards**:
    - **Zero Emojis**: Do not introduce emoji characters in UI labels, comments, logs, documentation, or commit messages. Use clean geometric vector SVGs and typographic hierarchy instead.
    - **Zero Native HTML `title="..."` Tooltips**: Never use native browser `title` attributes in `frontend/src/`; use `data-tooltip="..."` (handled by `ObsidianTooltip.tsx`) for flicker-free studio tooltips.

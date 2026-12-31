@@ -1112,7 +1112,7 @@ def test_v23_cli_launch_queue_and_ui_language_settings(tmp_path, monkeypatch) ->
 
 
 def test_v24_open_source_legal_notices_and_website_assets() -> None:
-    """Verify Apache-2.0 legal files, trademark disclaimer, spec bundling, zero commercial files, and website bundle."""
+    """Verify AGPL-3.0 + NOTICE + ASSETS_LICENSE legal files, trademark disclaimer, spec bundling, zero commercial files, and website bundle."""
     from pathlib import Path
 
     repo_root = Path(__file__).resolve().parents[2]
@@ -1120,14 +1120,18 @@ def test_v24_open_source_legal_notices_and_website_assets() -> None:
     assert not (repo_root / "backend" / "tools" / "generate_license.py").exists()
 
     license_txt = (repo_root / "LICENSE").read_text(encoding="utf-8")
+    notice_txt = (repo_root / "NOTICE").read_text(encoding="utf-8")
+    assets_lic_txt = (repo_root / "ASSETS_LICENSE.md").read_text(encoding="utf-8")
     notices_txt = (repo_root / "THIRD_PARTY_NOTICES.md").read_text(encoding="utf-8")
     spec_txt = (repo_root / "packaging" / "LUTFILMS.spec").read_text(encoding="utf-8")
 
-    assert "Apache License" in license_txt
-    assert "Third-Party Trademark Non-Affiliation Disclaimer" in license_txt
+    assert "GNU AFFERO GENERAL PUBLIC LICENSE" in license_txt
+    assert "Official Releases" in notice_txt and "Third-Party Trademark Non-Affiliation Disclaimer" in notice_txt
+    assert "CC BY-NC-ND 4.0" in assets_lic_txt
     assert "spektrafilm" in notices_txt
     assert "第三方商标非官方关联声明" in notices_txt
-    assert "LICENSE_FILE" in spec_txt and "THIRD_PARTY_NOTICES_FILE" in spec_txt
+    for req_tok in ("LICENSE_FILE", "NOTICE_FILE", "ASSETS_LICENSE_FILE", "THIRD_PARTY_NOTICES_FILE"):
+        assert req_tok in spec_txt
 
     web_dir = repo_root / "website"
     for req_file in [
@@ -1179,7 +1183,7 @@ def test_v25_advanced_darkroom_workflows_and_hygiene(tmp_path, monkeypatch) -> N
     repo_root = Path(__file__).resolve().parents[2]
     version_txt = (repo_root / "VERSION").read_text(encoding="utf-8").strip()
     pkg_json = json.loads((repo_root / "frontend" / "package.json").read_text(encoding="utf-8"))
-    assert version_txt == "2.6.1"
+    assert version_txt == "2.7.0"
     assert pkg_json["version"] == version_txt
 
     # 1. Verify all v2.5.0 workflow modules exist and uphold AGENTS.md hygiene (zero native title=, zero emojis)
@@ -1437,6 +1441,52 @@ def test_v2_6_1_bugfixes_float16_guard_platform_updates_and_log_diagnostics(tmp_
         assert "i:\\Workspace\\Ai\\chromalab" not in doc_text, f"Stale chromalab path found in {doc_rel}"
         assert "file:///i:" not in doc_text.lower(), f"Non-portable file:/// link found in {doc_rel}"
         assert "github.com/DannyWu/" not in doc_text, f"Stale GitHub username found in {doc_rel}"
+
+
+def test_v27_agpl3_dual_track_licensing_notice_and_provenance_canary(tmp_path, monkeypatch) -> None:
+    """Verify v2.7.0 AGPL-3.0 + CC BY-NC-ND 4.0 split, NOTICE & anti-reselling notices, and deterministic spectral canary."""
+    from pathlib import Path
+    from fastapi.testclient import TestClient
+
+    from app.main import app
+    from app.spectral_engine import solve_spectral_lut33, verify_spectral_lut_provenance
+
+    repo_root = Path(__file__).resolve().parents[2]
+    assert (repo_root / "NOTICE").is_file()
+    assert (repo_root / "ASSETS_LICENSE.md").is_file()
+    assert (repo_root / "frontend" / "src" / "frames" / "LICENSE.md").is_file()
+    assert (repo_root / "docs" / "IP_AND_ARCHITECTURE_SECURITY.md").is_file()
+
+    # 1. Verify UI onboarding & about anti-reselling notices and dual-track metadata
+    about_ts = (repo_root / "frontend" / "src" / "aboutConfig.ts").read_text(encoding="utf-8")
+    tour_tsx = (repo_root / "frontend" / "src" / "components" / "OnboardingTour.tsx").read_text(encoding="utf-8")
+    assert "AGPL-3.0" in about_ts and "CC BY-NC-ND 4.0" in about_ts
+    assert "antiScalpingNoticeCn" in about_ts
+    assert "github.com/MrDannyWu/lutfilms" in tour_tsx
+
+    # 2. Verify packaging scripts bundle LICENSE, NOTICE, ASSETS_LICENSE.md, and THIRD_PARTY_NOTICES.md
+    ps1 = (repo_root / "packaging" / "build_windows.ps1").read_text(encoding="utf-8")
+    sh = (repo_root / "packaging" / "build_macos.sh").read_text(encoding="utf-8")
+    for fname in ("NOTICE", "ASSETS_LICENSE.md", "THIRD_PARTY_NOTICES.md"):
+        assert fname in ps1 and fname in sh
+
+    # 3. Verify diagnostic report header includes official free release origin notice
+    monkeypatch.setenv("LUTFILMS_DATA_DIR", str(tmp_path / "appdata_v27"))
+    client = TestClient(app)
+    report_txt = client.get("/api/logs/export").text
+    assert "Official Free Open Source" in report_txt
+    assert "https://github.com/MrDannyWu/lutfilms" in report_txt
+    assert "AGPL-3.0" in report_txt
+
+    # 4. Verify deterministic 16-bit provenance canary on both color and B&W spectral LUTs without neutral distortion
+    for stock in ("kodak_portra_400", "fuji_reala_ace", "kodak_trix_400"):
+        med = "clean_scan" if stock == "kodak_trix_400" else "kodak_endura"
+        lut_bytes, _ = solve_spectral_lut33(film_stock=stock, process="c41", print_medium=med)
+        assert verify_spectral_lut_provenance(lut_bytes, stock) == 1.0
+        if stock == "kodak_trix_400":
+            arr = np.frombuffer(lut_bytes, dtype=np.float32).reshape((33, 33, 33, 3))
+            # Check exact monochrome neutrality across entire 3D grid (both neutral diagonal & canary anchors)
+            assert float(np.max(np.abs(arr[..., 0] - arr[..., 2]))) < 1e-4
 
 
 

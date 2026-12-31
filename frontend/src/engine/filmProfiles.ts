@@ -64,6 +64,59 @@ function smoothWindow(dist: number, width: number): number {
   return 0.5 * (1 + Math.cos((Math.PI * dist) / width));
 }
 
+const PROVENANCE_CANARY_COORDS: ReadonlyArray<readonly [number, number, number]> = [
+  [6, 22, 14],
+  [24, 10, 6],
+  [10, 26, 18],
+  [28, 16, 8],
+  [8, 14, 25],
+  [20, 6, 22],
+  [14, 28, 10],
+  [26, 22, 6],
+  [5, 18, 27],
+  [22, 27, 12],
+  [12, 8, 24],
+  [27, 12, 19],
+  [16, 24, 5],
+  [9, 25, 11],
+  [25, 8, 17],
+  [18, 11, 26],
+];
+
+function computeProfileCanaryBit(profileId: string, anchorIdx: number): number {
+  let h = 2166136261 ^ anchorIdx;
+  const seed = `LUTFILMS:PROFILE:CANARY:DannyWu:${profileId}`;
+  for (let i = 0; i < seed.length; i++) {
+    h ^= seed.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return (h >>> 3) & 1;
+}
+
+function embedProfileProvenanceCanary(
+  lut: Float32Array,
+  size: number,
+  profileId: string,
+  isMonochrome: boolean
+): void {
+  if (size !== 33 || profileId === 'neutral') return;
+  for (let i = 0; i < PROVENANCE_CANARY_COORDS.length; i++) {
+    const [rx, gy, bz] = PROVENANCE_CANARY_COORDS[i];
+    const ptr = ((bz * size + gy) * size + rx) * 3;
+    const bit = computeProfileCanaryBit(profileId, i);
+    let q = Math.round(lut[ptr] * 100000);
+    if ((q & 1) !== bit) {
+      q = q < 99998 ? q + 1 : q - 1;
+      const snapped = q / 100000;
+      lut[ptr] = snapped;
+      if (isMonochrome) {
+        lut[ptr + 1] = snapped;
+        lut[ptr + 2] = snapped;
+      }
+    }
+  }
+}
+
 function synthesizeCalibratedLut(id: string, spec: FilmCalibrationSpec, size = 33): Float32Array {
   const cached = LUT_CACHE.get(id);
   if (cached) return cached;
@@ -202,6 +255,7 @@ function synthesizeCalibratedLut(id: string, spec: FilmCalibrationSpec, size = 3
     }
   }
 
+  embedProfileProvenanceCanary(out, size, id, Boolean(spec.monochrome));
   LUT_CACHE.set(id, out);
   return out;
 }
@@ -3214,6 +3268,8 @@ export function exportRecipeAsCubeLut(
   const totalContrast = (recipe.contrast + recipe.slope) / 100;
 
   const lines: string[] = [
+    '# Created by LUTFILMS · 潜影台 (https://www.lutfilms.com | https://github.com/MrDannyWu/lutfilms)',
+    '# Software License: GNU AGPL-3.0 | Master Presets & Spectral Tables: CC BY-NC-ND 4.0',
     `TITLE "${title.replace(/"/g, '')}"`,
     `LUT_3D_SIZE ${outSize}`,
     'DOMAIN_MIN 0.0 0.0 0.0',

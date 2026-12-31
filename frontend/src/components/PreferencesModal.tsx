@@ -1131,7 +1131,7 @@ export const PreferencesModal: React.FC<PreferencesModalProps> = ({
                         <span className="cl-about-wordmark">{ABOUT_INFO.brandEn}</span>
                         <span className="cl-about-cn">· {ABOUT_INFO.brandCn}</span>
                         <span className="cl-version-pill">v{__APP_VERSION__}</span>
-                        <span className="cl-oss-badge">{ABOUT_INFO.licenseName} OPEN SOURCE</span>
+                        <span className="cl-oss-badge">{ABOUT_INFO.licenseName} · {ABOUT_INFO.assetLicenseName}</span>
                       </div>
                       <p className="cl-about-tagline">{ABOUT_INFO.tagline}</p>
                       <div className="cl-about-spec-pills">
@@ -1312,7 +1312,7 @@ export const PreferencesModal: React.FC<PreferencesModalProps> = ({
                       </div>
                     </div>
                     <div className="cl-about-kv-box">
-                      <small>GitHub 开源仓库 (Apache-2.0)</small>
+                      <small>GitHub 开源仓库 (AGPL-3.0)</small>
                       <button
                         type="button"
                         className="cl-about-inline-link"
@@ -1323,9 +1323,16 @@ export const PreferencesModal: React.FC<PreferencesModalProps> = ({
                     </div>
                   </div>
                   <p className="cl-prefs-hint" style={{ marginTop: 8 }}>
-                    本项目基于 Apache-2.0 开源协议面向摄影师与色彩科学社区全功能开放，欢迎通过 GitHub 点亮 Star、提交建议与共建光谱配方，或发邮件至{' '}
-                    <code>{ABOUT_INFO.email}</code> 交流反馈。
+                    {uiLang === 'en' ? ABOUT_INFO.dualTrackLicenseNoticeEn : ABOUT_INFO.dualTrackLicenseNoticeCn}
                   </p>
+                  <div className="cl-about-origin-guard">
+                    <strong>
+                      {tr(uiLang, '官方免费正版渠道与防倒卖声明', 'Official Free Source & Anti-Reselling Notice')}
+                    </strong>
+                    <p>
+                      {uiLang === 'en' ? ABOUT_INFO.antiScalpingNoticeEn : ABOUT_INFO.antiScalpingNoticeCn}
+                    </p>
+                  </div>
                 </div>
 
                 {/* 3. Multi-Channel Tipping & Sponsorship Hub */}

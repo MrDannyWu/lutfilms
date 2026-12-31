@@ -230,6 +230,9 @@ export const OnboardingTour: React.FC<OnboardingTourProps> = ({
 
         <h4 className="cl-tour-title">{step.title}</h4>
         <p className="cl-tour-body">{step.body}</p>
+        <div className="cl-tour-origin-note">
+          官方免费开源 · 唯一发布源 github.com/MrDannyWu/lutfilms · 如为第三方付费购得请立即退款举报
+        </div>
 
         <div className="cl-tour-footer">
           <div className="cl-tour-dots">

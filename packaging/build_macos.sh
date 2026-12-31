@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# One-click 64-bit macOS (.app + drag-to-Applications .dmg) builder for LUTFILMS · 潜影台 (Apache-2.0 Open Source).
+# One-click 64-bit macOS (.app + drag-to-Applications .dmg) builder for LUTFILMS · 潜影台 (AGPL-3.0 Open Source).
 # Produces architecture-tagged 64-bit DMG:
 #   - Apple Silicon (M1/M2/M3/M4): dist/LUTFILMS-v<VER>-macOS-arm64.dmg
 #   - Intel 64-bit:                dist/LUTFILMS-v<VER>-macOS-x86_64.dmg
@@ -86,6 +86,8 @@ rm -rf "${DMG_STAGE}"
 mkdir -p "${DMG_STAGE}"
 cp -R "${APP_BUNDLE}" "${DMG_STAGE}/LUTFILMS.app"
 cp "${REPO_ROOT}/LICENSE" "${DMG_STAGE}/LICENSE"
+cp "${REPO_ROOT}/NOTICE" "${DMG_STAGE}/NOTICE"
+cp "${REPO_ROOT}/ASSETS_LICENSE.md" "${DMG_STAGE}/ASSETS_LICENSE.md"
 cp "${REPO_ROOT}/THIRD_PARTY_NOTICES.md" "${DMG_STAGE}/THIRD_PARTY_NOTICES.md"
 ln -s /Applications "${DMG_STAGE}/Applications"
 

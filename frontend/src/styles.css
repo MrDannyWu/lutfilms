@@ -4845,10 +4845,21 @@ input[type="checkbox"]:checked::after {
 }
 
 .cl-tour-body {
-  margin: 0 0 13px;
+  margin: 0 0 8px;
   font-size: 12px;
   line-height: 1.58;
   color: var(--text-secondary);
+}
+
+.cl-tour-origin-note {
+  margin: 0 0 11px;
+  padding: 5px 8px;
+  border-radius: 5px;
+  background: var(--bg-well);
+  border: 1px solid var(--border-subtle);
+  font-size: 10.5px;
+  line-height: 1.45;
+  color: var(--text-muted);
 }
 
 .cl-tour-footer {
@@ -6061,6 +6072,30 @@ body::after {
 .cl-about-sponsor-note p {
   font-size: 11.5px;
   line-height: 1.56;
+  color: var(--text-secondary);
+}
+
+.cl-about-origin-guard {
+  margin-top: 10px;
+  padding: 9px 12px;
+  border-radius: 7px;
+  background: var(--accent-brass-dim);
+  border: 1px solid rgba(216, 74, 56, 0.42);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.cl-about-origin-guard strong {
+  font-size: 11.5px;
+  font-weight: 560;
+  color: var(--accent-vermilion);
+}
+
+.cl-about-origin-guard p {
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.58;
   color: var(--text-secondary);
 }
 

@@ -30,18 +30,28 @@ export const ABOUT_INFO = {
   brandEn: 'LUTFILMS',
   brandCn: '潜影台',
   tagline: '81波段物理光谱化学显影 · 16-bit Linear P3 宽色域装裱母版台',
-  licenseName: 'Apache-2.0',
+  licenseName: 'AGPL-3.0',
+  assetLicenseName: 'CC BY-NC-ND 4.0',
   author: 'DannyWu',
   email: 'mrdanny1024@gmail.com',
   websiteLabel: 'www.lutfilms.com',
   websiteUrl: 'https://www.lutfilms.com',
   githubLabel: 'github.com/MrDannyWu/lutfilms',
   githubUrl: 'https://github.com/MrDannyWu/lutfilms',
-  copyright: 'Copyright © 2026 DannyWu (www.lutfilms.com). Licensed under Apache-2.0.',
+  copyright:
+    'Copyright © 2026-2027 DannyWu (www.lutfilms.com). Code (v2.7.0+): GNU AGPL-3.0 (v2.6.1 & earlier: Apache-2.0); Creative Color & Frame Assets: CC BY-NC-ND 4.0.',
+  antiScalpingNoticeCn:
+    '官方免费发布声明：LUTFILMS · 潜影台 完全免费开源，唯一官方发布渠道为 github.com/MrDannyWu/lutfilms 与 www.lutfilms.com。若您是在闲鱼、淘宝、拼多多或私下代发等第三方渠道付费购得本软件，请立即申请退款并举报卖家。',
+  antiScalpingNoticeEn:
+    'Official Free Release Notice: LUTFILMS is 100% free and open-source exclusively at github.com/MrDannyWu/lutfilms and www.lutfilms.com. If you paid a third-party reseller for this software, request a refund immediately and report the seller.',
+  dualTrackLicenseNoticeCn:
+    '自 v2.7.0 起，主程序源码采用 GNU AGPL-3.0 协议（禁止闭源改皮售卖或闭源云端部署，亦提供商业双授权）；74 款潜影色典、81 波段乳剂参数表与 34 款画框设计资产适用 CC BY-NC-ND 4.0（严禁提取倒卖）。v2.6.1 及更早发行版维持原 Apache-2.0 协议不变。',
+  dualTrackLicenseNoticeEn:
+    'From v2.7.0 onward, application code is licensed under GNU AGPL-3.0 (commercial dual-licensing available via mrdanny1024@gmail.com); curated film/spectral parameter tables and the 34 exhibition frames are separately governed by CC BY-NC-ND 4.0 (ASSETS_LICENSE.md). Releases <= v2.6.1 remain under Apache-2.0.',
   trademarkDisclaimerCn:
-    '本软件中提及的相机、镜头、胶卷与相纸品牌名称（如 Fujifilm、Kodak、Leica、Hasselblad、Sony、Zeiss、Nikon、Canon、Olympus、Minolta、Ricoh、Ilford、Polaroid 等）仅用于拍摄 EXIF 元数据指代与传统银盐感光度学术参照，相关商标与商号均归各自权利人所有。LUTFILMS · 潜影台是基于 Apache-2.0 协议发布的独立开源项目，与上述任何品牌不存在官方隶属、授权、背书或赞助关系。',
+    '本软件中提及的相机、镜头、胶卷与相纸品牌名称（如 Fujifilm、Kodak、Leica、Hasselblad、Sony、Zeiss、Nikon、Canon、Olympus、Minolta、Ricoh、Ilford、Polaroid 等）仅用于拍摄 EXIF 元数据指代与传统银盐感光度学术参照，相关商标与商号均归各自权利人所有。LUTFILMS · 潜影台为独立开源项目，与上述任何品牌不存在官方隶属、授权、背书或赞助关系。',
   trademarkDisclaimerEn:
-    'All camera, lens, film stock, and photographic paper names referenced in LUTFILMS (including Fujifilm, Kodak, Leica, Hasselblad, Sony, Zeiss, Nikon, Canon, Olympus, Minolta, Ricoh, Ilford, and Polaroid) are used solely for nominative EXIF metadata identification and sensitometric color-science reference. All trademarks belong to their respective owners. LUTFILMS is an independent Apache-2.0 open-source project and is not affiliated with, endorsed by, or sponsored by any of the aforementioned trademark holders.',
+    'All camera, lens, film stock, and photographic paper names referenced in LUTFILMS (including Fujifilm, Kodak, Leica, Hasselblad, Sony, Zeiss, Nikon, Canon, Olympus, Minolta, Ricoh, Ilford, and Polaroid) are used solely for nominative EXIF metadata identification and sensitometric color-science reference. All trademarks belong to their respective owners. LUTFILMS is an independent open-source project and is not affiliated with, endorsed by, or sponsored by any of the aforementioned trademark holders.',
 } as const;
 
 export const QR_TIPPING_CHANNELS: readonly QrTippingChannel[] = [

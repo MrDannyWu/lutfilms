@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
   One-click Windows standalone desktop builder for LUTFILMS · 潜影台 v2.1.
 
@@ -27,7 +27,7 @@ if (-not (Test-Path $PythonExe)) {
 
 $AppVer = (Get-Content (Join-Path $RepoRoot "VERSION") -Raw).Trim()
 Write-Host "================================================================"
-Write-Host "  LUTFILMS v$AppVer - Windows Standalone Desktop Packaging (Apache-2.0)"
+Write-Host "  LUTFILMS v$AppVer - Windows Standalone Desktop Packaging (AGPL-3.0)"
 Write-Host "================================================================"
 
 if (-not $SkipFrontend) {
@@ -67,6 +67,8 @@ if (-not (Test-Path $OutExe)) {
 }
 
 Copy-Item -Force (Join-Path $RepoRoot "LICENSE") (Join-Path $RepoRoot "dist\LUTFILMS\LICENSE.txt")
+Copy-Item -Force (Join-Path $RepoRoot "NOTICE") (Join-Path $RepoRoot "dist\LUTFILMS\NOTICE.txt")
+Copy-Item -Force (Join-Path $RepoRoot "ASSETS_LICENSE.md") (Join-Path $RepoRoot "dist\LUTFILMS\ASSETS_LICENSE.md")
 Copy-Item -Force (Join-Path $RepoRoot "THIRD_PARTY_NOTICES.md") (Join-Path $RepoRoot "dist\LUTFILMS\THIRD_PARTY_NOTICES.md")
 
 Write-Host "[4/4] Running frozen executable self-test ($OutExe --self-test)..."

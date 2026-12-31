@@ -4,6 +4,17 @@
 
 ---
 
+## [2.7.0] - 2027-01-01
+
+### Changed
+- **知识产权保护体系、AGPL-3.0 双轨授权与防倒卖全链路加固**：
+  - **强传染主协议与版本边界清晰划分**：自 `v2.7.0` 起主程序源码切换为 **`GNU AGPL-3.0`**（防止闭源改皮售卖客户端及闭源网络化部署），同时保留企业/OEM **商业双授权**通道；已于 `v2.6.1` 及之前发布的版本继续按原 `Apache-2.0` 协议生效；
+  - **代码与创意资产分轨隔离**：新增 [`ASSETS_LICENSE.md`](./ASSETS_LICENSE.md) 与 [`frontend/src/frames/LICENSE.md`](./frontend/src/frames/LICENSE.md)，将 74 款潜影色典、81 波段标定曲线、34 款原创画框及官网视觉资产纳入 **`CC BY-NC-ND 4.0`** 非商用与禁止商业提取保护（摄影师导出个人/商业摄影作品完全自由不受限）；
+  - **根目录 `NOTICE` 强制归属与客户端内置防倒卖防线**：补全根目录 [`NOTICE`](./NOTICE)，并在首次启动 30 秒引导、首选项「关于与致谢」、导出诊断报告头部、`.cube` 文件头注释及官网下载区植入官方免费正版出处提示（`github.com/MrDannyWu/lutfilms` 与 `www.lutfilms.com`）；打包脚本同步将 `LICENSE`、`NOTICE`、`ASSETS_LICENSE.md` 与 `THIRD_PARTY_NOTICES.md` 随包内置；
+  - **确定性数值表微指纹（Provenance Canary）**：为后端 81 波段光谱 LUT 与前端 74 款色典在非中性灰彩色锚点注入视觉不可感知（`1e-5` 阶）的确定性奇偶校验指纹，严格保障中性灰对角线与黑白银盐胶片零偏色，支持跨 `.cube` 导出的溯源比对，并新增 [`docs/IP_AND_ARCHITECTURE_SECURITY.md`](./docs/IP_AND_ARCHITECTURE_SECURITY.md) 安全加固与确权指南。
+
+---
+
 ## [2.6.1] - 2026-12-29
 
 ### Fixed

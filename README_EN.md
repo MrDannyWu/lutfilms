@@ -5,10 +5,10 @@
 </p>
 
 <p>
-  <a href="./LICENSE"><img src="https://img.shields.io/badge/License-Apache_2.0-B84232?style=flat-square" alt="Apache-2.0 License" /></a>
-  <a href="https://github.com/MrDannyWu/lutfilms/releases"><img src="https://img.shields.io/badge/Release-v2.6.1-2C3038?style=flat-square" alt="Release v2.6.1" /></a>
+  <a href="./LICENSE"><img src="https://img.shields.io/badge/License-AGPL--3.0-B84232?style=flat-square" alt="AGPL-3.0 License" /></a>
+  <a href="./ASSETS_LICENSE.md"><img src="https://img.shields.io/badge/Assets-CC_BY--NC--ND_4.0-8F6A36?style=flat-square" alt="Assets CC BY-NC-ND 4.0" /></a>
+  <a href="https://github.com/MrDannyWu/lutfilms/releases"><img src="https://img.shields.io/badge/Release-v2.7.0-2C3038?style=flat-square" alt="Release v2.7.0" /></a>
   <img src="https://img.shields.io/badge/Platform-Windows_x64_%7C_macOS_arm64_%26_x86__64-2C3038?style=flat-square" alt="Windows x64 and macOS arm64/x86_64" />
-  <img src="https://img.shields.io/badge/Pipeline-380--780nm_81%CE%BB_%C2%B7_16F_Linear_P3-8F6A36?style=flat-square" alt="81-Band Spectral 16F Linear P3" />
 </p>
 
 <p>
@@ -17,7 +17,7 @@
 
 > *"Sensors record only where photons arrive; latent silver endows time with physical density."*
 
-**LUTFILMS (`潜影台`)** is an offline, native desktop optical color-science, silver-halide photochemical darkroom, and museum framing workstation built for photographers, darkroom printers, and colorists. Instead of stacking generic 8-bit RGB filters, LUTFILMS pairs a **vectorized 380nm–780nm (81-band, 5nm step) Beer-Lambert photochemical engine** with a **60fps WebGL2 `RGBA16F` Linear Display-P3 spatial optical pipeline** — running 100% locally on your GPU and disk with zero cloud uploads, zero accounts, and zero subscriptions under the **Apache-2.0** license.
+**LUTFILMS (`潜影台`)** is an offline, native desktop optical color-science, silver-halide photochemical darkroom, and museum framing workstation built for photographers, darkroom printers, and colorists. Instead of stacking generic 8-bit RGB filters, LUTFILMS pairs a **vectorized 380nm–780nm (81-band, 5nm step) Beer-Lambert photochemical engine** with a **60fps WebGL2 `RGBA16F` Linear Display-P3 spatial optical pipeline** — running 100% locally on your GPU and disk with zero cloud uploads, zero accounts, and zero subscriptions (code licensed under **GNU AGPL-3.0** from `v2.7.0+`, with commercial dual-licensing available and color/frame assets under `CC BY-NC-ND 4.0`).
 
 ---
 
@@ -88,13 +88,18 @@ chmod +x packaging/build_macos.sh && ./packaging/build_macos.sh
 - **[System Architecture & 81-Band Color Science Whitepaper (`docs/ARCHITECTURE.md`)](./docs/ARCHITECTURE.md)**
 - **[Developer Guide, REST API Contract & Benchmarks (`docs/DEVELOPMENT.md`)](./docs/DEVELOPMENT.md)**
 - **[Full User Manual & Darkroom Workflow Guide (`docs/USER_GUIDE.md`)](./docs/USER_GUIDE.md)**
+- **[IP Protection, Dual-Track Licensing & Native Security Guide (`docs/IP_AND_ARCHITECTURE_SECURITY.md`)](./docs/IP_AND_ARCHITECTURE_SECURITY.md)**
 - **[Contributing Guidelines (`CONTRIBUTING.md`)](./CONTRIBUTING.md)** · **[Security Policy (`SECURITY.md`)](./SECURITY.md)**
 
 ---
 
-## License & Third-Party Trademark Non-Affiliation Disclaimer
+## License, Asset Protection & Trademark Disclaimer
 
-- **Open-Source License**: Released under the **[Apache License 2.0](./LICENSE)**. Third-party dependency licenses and color-science attributions are documented in **[`THIRD_PARTY_NOTICES.md`](./THIRD_PARTY_NOTICES.md)**.
+- **Official Free Source Notice**: **LUTFILMS · 潜影台** is officially free and open-source ONLY at **[github.com/MrDannyWu/lutfilms](https://github.com/MrDannyWu/lutfilms)** and **[www.lutfilms.com](https://www.lutfilms.com)**. If you paid any third-party reseller, request a refund immediately and report the listing.
+- **Dual-Track Open-Source & Asset Licensing**:
+  - **Application Code (`v2.7.0+`)**: Licensed under **[GNU AGPL-3.0](./LICENSE)** (modified forks or hosted network services must publish source under AGPL-3.0; commercial dual-licensing available via `mrdanny1024@gmail.com`). Earlier releases (`<= v2.6.1`) remain governed by `Apache-2.0`.
+  - **Color Datasets & 34 Exhibition Frames**: Governed separately under **[`ASSETS_LICENSE.md`](./ASSETS_LICENSE.md)** (`CC BY-NC-ND 4.0`, prohibiting commercial LUT-pack extraction or template reselling while keeping photographers' own photo exports 100% unrestricted).
+  - **Required Attribution**: All distributions must retain **[`NOTICE`](./NOTICE)** and **[`THIRD_PARTY_NOTICES.md`](./THIRD_PARTY_NOTICES.md)**.
 - **Author**: Designed and engineered by **DannyWu** (`mrdanny1024@gmail.com` · [https://www.lutfilms.com](https://www.lutfilms.com) · [https://github.com/MrDannyWu/lutfilms](https://github.com/MrDannyWu/lutfilms)).
 - **Trademark Non-Affiliation Disclaimer**: All camera, lens, film stock, scanner, and photographic paper names referenced in LUTFILMS (including Fujifilm, Kodak, Leica, Hasselblad, Sony, Zeiss, Nikon, Canon, Olympus, OM System, Minolta, Ricoh, Pentax, Ilford, and Polaroid) are used solely for nominative EXIF metadata identification and sensitometric color-science reference. All trademarks belong to their respective owners. LUTFILMS is an independent open-source project and is not affiliated with, endorsed by, or sponsored by any of the aforementioned trademark holders.
 

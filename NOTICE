@@ -1,0 +1,65 @@
+================================================================================
+LUTFILMS · 潜影台 — LEGAL NOTICE, ATTRIBUTION & DUAL-TRACK LICENSING TERMS
+================================================================================
+
+Copyright (c) 2026-2027 DannyWu (mrdanny1024@gmail.com)
+Official Website : https://www.lutfilms.com
+Official GitHub  : https://github.com/MrDannyWu/lutfilms
+
+Under GNU AGPL-3.0 Section 7(b) (Preservation of Reasonable Legal Notices and
+Author Attributions) and historical Apache-2.0 Section 4(d) (Retention of
+Attribution Notices), every copy, modified version, fork, network service, or
+redistributed package of LUTFILMS · 潜影台 MUST preserve this NOTICE file
+without alteration or omission.
+
+--------------------------------------------------------------------------------
+1. OFFICIAL FREE & OPEN-SOURCE RELEASE STATEMENT (ANTI-RESELLING NOTICE)
+--------------------------------------------------------------------------------
+LUTFILMS · 潜影台 is developed and maintained by independent author DannyWu
+and is released completely FREE of charge under open-source terms.
+
+- Official Releases : https://github.com/MrDannyWu/lutfilms/releases
+- Official Website  : https://www.lutfilms.com
+
+If you obtained this software through any paid third-party listing, reseller,
+or unauthorized marketplace (e.g., Xianyu, Taobao, Pinduoduo, or private file
+resales), you are entitled to request a full refund and report the listing.
+
+--------------------------------------------------------------------------------
+2. CODEBASE LICENSE & NON-RETROACTIVE VERSION BOUNDARY
+--------------------------------------------------------------------------------
+- Releases v2.6.1 and earlier (`<= 2.6.1`, tagged `v2.6.1`): Permanently
+  remain governed by their original Apache License, Version 2.0 terms.
+- Releases v2.7.0 and later (`>= 2.7.0`): Source code is licensed under the
+  GNU Affero General Public License, Version 3.0 (`AGPL-3.0`, see `LICENSE`).
+  Under AGPL-3.0, anyone who distributes modified software OR runs a modified
+  version over a network / web application MUST provide complete corresponding
+  source code to all recipients and network users under AGPL-3.0.
+- Commercial Dual-Licensing: Organizations requiring closed-source integration,
+  proprietary white-label distribution, or exemption from AGPL-3.0 copyleft
+  obligations may contact `mrdanny1024@gmail.com` for a commercial license.
+
+--------------------------------------------------------------------------------
+3. CREATIVE COLOR DATASETS & EXHIBITION ASSETS SEPARATE LICENSE
+--------------------------------------------------------------------------------
+Curated color science parameter tables, calibrated emulsion/paper curves,
+34 museum frame layouts, SVG camera/film emblems, official icons, and website
+exhibition media are governed by `ASSETS_LICENSE.md` (CC BY-NC-ND 4.0 /
+All Rights Reserved for brand marks), strictly excluding unauthorized
+commercial resale, LUT-pack extraction, or closed-source white-label reuse.
+
+--------------------------------------------------------------------------------
+4. LICENSOR BRAND RESERVATION & THIRD-PARTY TRADEMARK DISCLAIMER
+--------------------------------------------------------------------------------
+- Licensor Brand Reservation: This license does NOT grant permission to use the
+  trademarks, trade names, product names, or icons of the author ("LUTFILMS",
+  "潜影台", and `desktop/icons/lutfilms.ico`) to market forks as official builds.
+- Third-Party Trademark Non-Affiliation Disclaimer (Nominative Fair Use):
+  All camera, lens, film stock, scanner, and photographic paper names referenced
+  in LUTFILMS (including Fujifilm, Kodak, Leica, Hasselblad, Sony, Zeiss,
+  Contax, Nikon, Canon, Olympus, OM System, Minolta, Ricoh, Pentax, Agfa,
+  Ilford, CineStill, and Polaroid) are used strictly for nominative EXIF
+  metadata identification and historical sensitometric reference. All trademarks
+  belong to their respective owners. LUTFILMS is an independent project and is
+  NOT affiliated with, endorsed by, certified by, or sponsored by any of those
+  trademark holders.

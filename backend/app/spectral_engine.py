@@ -1,5 +1,9 @@
 """81-Band (380nm-780nm, 5nm) Physical Spectral Film, Chemistry & Print/Scanner Engine.
 
+Codebase License (v2.7.0+): GNU AGPL-3.0 (Commercial Dual-License Available).
+Calibrated Spectral Dataset (`SPECTRAL_FILMS`, `SPECTRAL_PROCESSES`, `SPECTRAL_PRINT_MEDIA`):
+Copyright (c) 2026-2027 DannyWu (mrdanny1024@gmail.com) - ASSETS_LICENSE.md (CC BY-NC-ND 4.0).
+
 Clean-room independent NumPy analytical implementation based on classical sensitometry
 (Beer-Lambert 1852, Hurter-Driffield 1890, CIE 1931 2-deg Standard Observer, Ottosson OKLab 2020),
 with prior-art workflow inspiration credited to Andrea Volpato's `spektrafilm` (`agx-emulsion`)
@@ -20,6 +24,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from functools import lru_cache
+import hashlib
 from typing import Any
 
 import numpy as np
@@ -904,8 +909,66 @@ def _cached_solve_lut33(
         lin_out = lum * bw_tint[None, :]
 
     mapped_lin = _soft_oklch_gamut_map(lin_out)
-    srgb_lut = _linear_to_srgb_vec(mapped_lin)
-    return srgb_lut.astype(np.float32).tobytes()
+    srgb_lut = _linear_to_srgb_vec(mapped_lin).astype(np.float32)
+    _embed_spectral_provenance_canary(srgb_lut, film.id, is_bw=(film.kind == "bw"))
+    return srgb_lut.tobytes()
+
+
+_PROVENANCE_ANCHOR_COORDS: tuple[tuple[int, int, int], ...] = (
+    (6, 22, 14),
+    (24, 10, 6),
+    (10, 26, 18),
+    (28, 16, 8),
+    (8, 14, 25),
+    (20, 6, 22),
+    (14, 28, 10),
+    (26, 22, 6),
+    (5, 18, 27),
+    (22, 27, 12),
+    (12, 8, 24),
+    (27, 12, 19),
+    (16, 24, 5),
+    (9, 25, 11),
+    (25, 8, 17),
+    (18, 11, 26),
+)
+
+
+def _provenance_signature_bits(film_id: str) -> list[int]:
+    digest = hashlib.sha256(f"LUTFILMS:SPECTRAL:CANARY:DannyWu:{film_id}".encode("utf-8")).digest()
+    return [(digest[i // 8] >> (i % 8)) & 1 for i in range(len(_PROVENANCE_ANCHOR_COORDS))]
+
+
+def _embed_spectral_provenance_canary(srgb_lut_flat: np.ndarray, film_id: str, *, is_bw: bool = False) -> None:
+    """Embed a deterministic, visually imperceptible (~1e-5) provenance bit pattern on non-neutral nodes."""
+    bits = _provenance_signature_bits(film_id)
+    for (rx, gy, bz), bit in zip(_PROVENANCE_ANCHOR_COORDS, bits):
+        idx = (bz * 33 + gy) * 33 + rx
+        val = float(srgb_lut_flat[idx, 0])
+        q = int(round(val * 100000.0))
+        if (q & 1) != bit:
+            q = q + 1 if q < 99998 else q - 1
+            snapped = np.float32(q / 100000.0)
+            if is_bw:
+                srgb_lut_flat[idx, 0] = snapped
+                srgb_lut_flat[idx, 1] = snapped
+                srgb_lut_flat[idx, 2] = snapped
+            else:
+                srgb_lut_flat[idx, 0] = snapped
+
+
+def verify_spectral_lut_provenance(lut_bytes: bytes, film_stock: str) -> float:
+    """Return bit-match ratio in [0.0, 1.0] against the deterministic provenance canary for `film_stock`."""
+    arr = np.frombuffer(lut_bytes, dtype=np.float32).reshape((33 * 33 * 33, 3))
+    film = SPECTRAL_FILMS.get(film_stock, SPECTRAL_FILMS["kodak_portra_400"])
+    bits = _provenance_signature_bits(film.id)
+    hits = 0
+    for (rx, gy, bz), bit in zip(_PROVENANCE_ANCHOR_COORDS, bits):
+        idx = (bz * 33 + gy) * 33 + rx
+        q = int(round(float(arr[idx, 0]) * 100000.0))
+        if (q & 1) == bit:
+            hits += 1
+    return hits / float(len(bits))
 
 
 def solve_spectral_lut33(

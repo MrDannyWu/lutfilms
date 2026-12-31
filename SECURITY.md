@@ -13,8 +13,9 @@
 
 | Version | Supported |
 | :--- | :--- |
-| `2.6.x` (Latest Apache-2.0 Open-Source Release) | Yes |
-| `< 2.6.0` | Upgrade to `2.6.1+` recommended |
+| `2.7.x` (Latest AGPL-3.0 + Dual-Track Assets Release) | Yes |
+| `2.6.x` (Historical Apache-2.0 Release) | Security upgrade to `2.7.0+` recommended |
+| `< 2.6.0` | Upgrade to `2.7.0+` recommended |
 
 ---
 

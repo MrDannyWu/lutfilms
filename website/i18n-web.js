@@ -31,12 +31,12 @@
       heroTitleHtml: "传感器只记录光子抵达的坐标，<br />而<em>潜影</em>，赋予时间以银盐的密度。",
       heroQuote: "“从 380nm 紫罗兰边缘至 780nm 深红余晖 —— 让每一帧数码原生 RAW 底片，在你的本机显卡上重历卤化银潜影、C-41 / ECN-2 迫冲药水、双色向放大机滤色头与博物馆无酸棉纸的物理互易。”",
       btnWinMain: "下载 Windows 单文件安装包 (.exe)",
-      btnWinSub: "v2.6.1 · 64-bit 原生 WebView2 · Apache-2.0 开源免费",
+      btnWinSub: "v2.7.0 · 64-bit 原生 WebView2 · AGPL-3.0 开源免费",
       btnMacMain: "下载 macOS 镜像 (.dmg)",
       btnMacSub: "Apple Silicon (arm64) & Intel (x86_64) · 64-bit WKWebView",
       btnExploreStage: "即刻进入在场暗房拖动试色",
       trustSummary: "首次安装系统安全放行说明与 SHA-256 离线校验",
-      trustBodyHtml: "<strong>为什么首次打开可能有系统提示？</strong> 潜影台坚持零云端账号追踪与 Apache-2.0 纯本地开源架构。Windows 首次启动安装向导若遇 SmartScreen 提示，点击「更多信息 → 仍要运行」即可；macOS 首次拖入 Applications 后若遇 Gatekeeper 提示，在「系统设置 → 隐私与安全性」点击「仍要打开」即可永久放行。",
+      trustBodyHtml: "<strong>为什么首次打开可能有系统提示？</strong> 潜影台坚持零云端账号追踪与纯本地开源架构（v2.7.0+ 采用 GNU AGPL-3.0 + 商业双授权）。唯一官方免费下载渠道为本官网与 github.com/MrDannyWu/lutfilms，严禁第三方闲鱼/淘宝有偿倒卖。Windows 首次启动安装向导若遇 SmartScreen 提示，点击「更多信息 → 仍要运行」即可；macOS 首次拖入 Applications 后若遇 Gatekeeper 提示，在「系统设置 → 隐私与安全性」点击「仍要打开」即可永久放行。",
       btnCopySha: "复制安装包 SHA-256",
       btnCopiedSha: "已复制 SHA-256 指纹",
 
@@ -145,9 +145,9 @@
       btnPickPng: "选择本地 PNG / JSON",
       decoderPlaceholder: "// 将上方「潜影配方长廊」下载的 .PNG 配方卡（或桌面端导出的分享卡）拖入此处，\n// 纯浏览器本地即时透视隐藏在 PNG 像素之外的 81λ 光学显影配方...",
 
-      sec6Index: "06 / ZERO-CLOUD SOVEREIGNTY & APACHE-2.0 OPEN SOURCE",
+      sec6Index: "06 / ZERO-CLOUD SOVEREIGNTY & AGPL-3.0 DUAL-TRACK LICENSE",
       sec6Title: "100% 开源全功能免费，零云端上传的纯粹暗房。",
-      sec6Sub: "基于 Apache-2.0 协议面向全球摄影师与色彩科学社区全功能开放：百兆相机 RAW 原片全程仅在本机显卡与硬盘离线显影，无订阅锁、无账号追踪、无任何功能阉割。",
+      sec6Sub: "自 v2.7.0 起，主程序代码采用 GNU AGPL-3.0 协议面向全球摄影师全功能免费开放（并支持商业双授权），74 款潜影色典、81 波段标定曲线与 34 款画框素材适用 CC BY-NC-ND 4.0 非商用保护，严防闭源套壳与恶意倒卖（v2.6.1 及更早版保留 Apache-2.0）。",
       edAppTag: "FULL DESKTOP RELEASE · FOREVER FREE",
       edAppTitle: "LUTFILMS 开源全功能桌面版",
       edAppPriceHtml: "¥ 0 <span>/ 全功能解锁 · 免注册免激活</span>",
@@ -158,13 +158,13 @@
       edAppF5: "原画级 6400px JPG / 无损 PNG / 16-bit TIFF、九宫格透明签名水印与 300 DPI 画册 PDF",
       edAppBtn: "免费下载全功能桌面版",
 
-      edOssTag: "APACHE-2.0 OPEN SOURCE",
-      edOssTitle: "开源仓库与色彩科学共建",
-      edOssPriceHtml: "GitHub <span>/ 架构透明 · 100% 独立自研</span>",
-      edOssF1: "81 波段朗伯-比尔光谱求解器、WebGL2 着色管线与 34 款防碰撞装裱引擎完整开源",
-      edOssF2: "零遥测、零云端上传，所有图像解码与 GPU 着色均在本地物理隔绝环境下运行",
-      edOssF3: "内置发行包离线 SHA-256 完整性校验、随包开源许可清单与双源版本更新检测",
-      edOssF4: "欢迎全球摄影师、暗房印相师与开发者提交 PR 共建新乳剂特性曲线与艺术画框",
+      edOssTag: "AGPL-3.0 + COMMERCIAL DUAL-LICENSE",
+      edOssTitle: "开源仓库与分轨授权保护",
+      edOssPriceHtml: "GitHub <span>/ 源码透明 · 严禁闭源套壳</span>",
+      edOssF1: "主程序自 v2.7.0 起受 GNU AGPL-3.0 强传染保护：任何修改分发或云端部署须同等开源",
+      edOssF2: "74 款色典、81λ 标定参数与 34 款原创画框采用 CC BY-NC-ND 4.0 分轨保护（ASSETS_LICENSE.md）",
+      edOssF3: "零遥测、零云端上传，内置离线 SHA-256 校验、NOTICE 归属条款与防倒卖渠道声明",
+      edOssF4: "如需商业 OEM 集成或闭源二次开发授权，请联系作者 mrdanny1024@gmail.com 洽谈双授权",
       edOssBtn: "访问 GitHub 开源仓库",
 
       edSponsorTag: "CREATOR SPONSORSHIP",
@@ -178,7 +178,7 @@
 
       footerDesignedByHtml: "光学架构与工程设计：<strong>DannyWu</strong> (<a href=\"mailto:mrdanny1024@gmail.com\">mrdanny1024@gmail.com</a>)",
       footerColophon: "COLOPHON · SET IN XIAOMI MISANS VF · 100% LOCAL SILICON OPTICS",
-      footerTrademarkNotice: "第三方商标非官方关联声明：本软件与网站中提及的相机、镜头、胶卷与相纸品牌名称（如 Fujifilm、Kodak、Leica、Hasselblad、Sony、Zeiss、Nikon、Canon、Olympus、Minolta、Ricoh、Ilford、Polaroid 等）仅用于拍摄 EXIF 元数据指代与传统银盐感光度学术参照，相关商标均归各自权利人所有。LUTFILMS · 潜影台为基于 Apache-2.0 协议发布的独立开源项目，与上述任何品牌不存在官方隶属、授权或赞助关系。"
+      footerTrademarkNotice: "第三方商标非官方关联声明：本软件与网站中提及的相机、镜头、胶卷与相纸品牌名称（如 Fujifilm、Kodak、Leica、Hasselblad、Sony、Zeiss、Nikon、Canon、Olympus、Minolta、Ricoh、Ilford、Polaroid 等）仅用于拍摄 EXIF 元数据指代与传统银盐感光度学术参照，相关商标均归各自权利人所有。LUTFILMS · 潜影台为独立开源项目（v2.7.0+ 主程序采用 GNU AGPL-3.0 协议，色彩标定与画框资产适用 CC BY-NC-ND 4.0），与上述任何品牌不存在官方隶属、授权或赞助关系。"
     },
 
     en: {
@@ -206,12 +206,12 @@
       heroTitleHtml: "Sensors record only where photons arrive;<br /><em>latent silver</em> gives time physical density.",
       heroQuote: "“From the 380nm violet threshold to 780nm deep crimson — let every digital camera RAW negative relive silver-halide sensitization, C-41 / ECN-2 push baths, Durst dichroic enlarger heads, and archival cotton rag printing right on your local GPU.”",
       btnWinMain: "Download Windows Installer (.exe)",
-      btnWinSub: "v2.6.1 · 64-bit Native WebView2 · Apache-2.0 Free & Open Source",
+      btnWinSub: "v2.7.0 · 64-bit Native WebView2 · AGPL-3.0 Free & Open Source",
       btnMacMain: "Download macOS Disk Image (.dmg)",
       btnMacSub: "Apple Silicon (arm64) & Intel (x86_64) · 64-bit WKWebView",
       btnExploreStage: "Step into the live darkroom stage",
       trustSummary: "First-install OS trust note & offline SHA-256 checksum",
-      trustBodyHtml: "<strong>Why might Windows or macOS prompt on first launch?</strong> LUTFILMS is an independent, zero-telemetry offline workstation. On Windows SmartScreen, click “More info → Run anyway”; on macOS Gatekeeper after dragging to Applications, choose “System Settings → Privacy & Security → Open Anyway”.",
+      trustBodyHtml: "<strong>Why might Windows or macOS prompt on first launch?</strong> LUTFILMS is an independent, zero-telemetry offline workstation (AGPL-3.0 + Commercial Dual-License from v2.7.0+). Official free downloads are published ONLY at www.lutfilms.com and github.com/MrDannyWu/lutfilms — report any paid resellers. On Windows SmartScreen, click “More info → Run anyway”; on macOS Gatekeeper after dragging to Applications, choose “System Settings → Privacy & Security → Open Anyway”.",
       btnCopySha: "Copy Installer SHA-256",
       btnCopiedSha: "SHA-256 Copied",
 
@@ -320,9 +320,9 @@
       btnPickPng: "Choose Local PNG / JSON",
       decoderPlaceholder: "// Drop any .PNG Recipe Card downloaded from the Recipe Gallery above (or exported from LUTFILMS)\n// to inspect its hidden 81λ photochemical JSON chunk 100% locally in your browser...",
 
-      sec6Index: "06 / ZERO-CLOUD SOVEREIGNTY & APACHE-2.0 OPEN SOURCE",
+      sec6Index: "06 / ZERO-CLOUD SOVEREIGNTY & AGPL-3.0 DUAL-TRACK LICENSE",
       sec6Title: "100% Free & Open Source. Zero cloud upload.",
-      sec6Sub: "Released with all features unlocked under Apache-2.0: your 100MB camera RAW negatives are developed strictly on your local GPU and SSD — no subscriptions, no accounts, and no paywalls.",
+      sec6Sub: "From v2.7.0 onward, LUTFILMS application code is licensed under GNU AGPL-3.0 (with commercial dual-licensing available), while calibrated color profiles, spectral tables, and 34 exhibition frames carry CC BY-NC-ND 4.0 non-commercial asset protection (releases <= v2.6.1 remain Apache-2.0).",
       edAppTag: "FULL DESKTOP RELEASE · FOREVER FREE",
       edAppTitle: "LUTFILMS Full Desktop Edition",
       edAppPriceHtml: "$0 <span>/ All Features Unlocked · No Account Needed</span>",
@@ -333,13 +333,13 @@
       edAppF5: "6400px 4:4:4 JPEG / lossless PNG / 16-bit TIFF, 9-grid signature watermark & 300 DPI Zine PDF",
       edAppBtn: "Download Full Desktop App",
 
-      edOssTag: "APACHE-2.0 OPEN SOURCE",
-      edOssTitle: "Open Source & Color Science",
-      edOssPriceHtml: "GitHub <span>/ Transparent · 100% Original Math</span>",
-      edOssF1: "81-band Beer-Lambert spectral solver, WebGL2 shader pipeline & 34 frame mounts under Apache-2.0",
-      edOssF2: "Zero telemetry and zero cloud upload — every RAW decode and GPU pass runs strictly offline",
-      edOssF3: "Offline SHA-256 installer verification, bundled open-source notices & zero-tracking update checks",
-      edOssF4: "Contributions welcome for new sensitometric film curves, camera profiles, and exhibition mounts",
+      edOssTag: "AGPL-3.0 + COMMERCIAL DUAL-LICENSE",
+      edOssTitle: "Dual-Track Copyleft & Asset Protection",
+      edOssPriceHtml: "GitHub <span>/ Transparent · Anti-Wrapper Copyleft</span>",
+      edOssF1: "v2.7.0+ application code under GNU AGPL-3.0: modified forks or SaaS services must release source",
+      edOssF2: "74 profiles, 81λ spectral curves & 34 exhibition frames protected by CC BY-NC-ND 4.0 (ASSETS_LICENSE.md)",
+      edOssF3: "Zero telemetry & zero cloud upload, with offline SHA-256 checksums, NOTICE & anti-reselling alerts",
+      edOssF4: "Commercial OEM / closed-source dual-licensing available directly via mrdanny1024@gmail.com",
       edOssBtn: "Explore GitHub Repository",
 
       edSponsorTag: "CREATOR SPONSORSHIP",
@@ -353,7 +353,7 @@
 
       footerDesignedByHtml: "Optical Architecture & Engineering by <strong>DannyWu</strong> (<a href=\"mailto:mrdanny1024@gmail.com\">mrdanny1024@gmail.com</a>)",
       footerColophon: "COLOPHON · SET IN XIAOMI MISANS VF · 100% LOCAL SILICON OPTICS",
-      footerTrademarkNotice: "Third-Party Trademark Disclaimer: All camera, lens, film stock, and photographic paper names referenced in LUTFILMS and on this website (including Fujifilm, Kodak, Leica, Hasselblad, Sony, Zeiss, Nikon, Canon, Olympus, Minolta, Ricoh, Ilford, and Polaroid) are used solely for nominative EXIF metadata identification and sensitometric color-science reference. All trademarks belong to their respective owners. LUTFILMS is an independent Apache-2.0 open-source project and is not affiliated with, endorsed by, or sponsored by any of the aforementioned trademark holders."
+      footerTrademarkNotice: "Third-Party Trademark Disclaimer: All camera, lens, film stock, and photographic paper names referenced in LUTFILMS and on this website (including Fujifilm, Kodak, Leica, Hasselblad, Sony, Zeiss, Nikon, Canon, Olympus, Minolta, Ricoh, Ilford, and Polaroid) are used solely for nominative EXIF metadata identification and sensitometric color-science reference. All trademarks belong to their respective owners. LUTFILMS is an independent open-source project (AGPL-3.0 code from v2.7.0+, CC BY-NC-ND 4.0 color/frame assets) and is not affiliated with, endorsed by, or sponsored by any of the aforementioned trademark holders."
     }
   };
 

@@ -5,10 +5,10 @@
 </p>
 
 <p>
-  <a href="./LICENSE"><img src="https://img.shields.io/badge/License-Apache_2.0-B84232?style=flat-square" alt="Apache-2.0 License" /></a>
-  <a href="https://github.com/MrDannyWu/lutfilms/releases"><img src="https://img.shields.io/badge/Release-v2.6.1-2C3038?style=flat-square" alt="Release v2.6.1" /></a>
+  <a href="./LICENSE"><img src="https://img.shields.io/badge/License-AGPL--3.0-B84232?style=flat-square" alt="AGPL-3.0 License" /></a>
+  <a href="./ASSETS_LICENSE.md"><img src="https://img.shields.io/badge/Assets-CC_BY--NC--ND_4.0-8F6A36?style=flat-square" alt="Assets CC BY-NC-ND 4.0" /></a>
+  <a href="https://github.com/MrDannyWu/lutfilms/releases"><img src="https://img.shields.io/badge/Release-v2.7.0-2C3038?style=flat-square" alt="Release v2.7.0" /></a>
   <img src="https://img.shields.io/badge/Platform-Windows_x64_%7C_macOS_arm64_%26_x86__64-2C3038?style=flat-square" alt="Windows x64 and macOS arm64/x86_64" />
-  <img src="https://img.shields.io/badge/Pipeline-380--780nm_81%CE%BB_%C2%B7_16F_Linear_P3-8F6A36?style=flat-square" alt="81-Band Spectral 16F Linear P3" />
 </p>
 
 <p>
@@ -54,8 +54,10 @@
   - **外部 `.cube` 文件夹批量导入与 `3:2` 实时预览库**：支持多文件与整目录递归导入 `17³–65³` `.cube` LUT（自动归一化至 `33³` 并持久化于本地 IndexedDB 仓库）；
   - **全屏接触印相挑片灯箱（`G` 键）、双图同步放大比对（`X` 键 + `Z` 双蔡司放大镜）与 13 模块选择性参数同步（`Ctrl+Shift+S`）**；
   - **九宫格个人透明签名水印**：支持在纯净无框裸片及全部 34 款画框内画幅的九宫格任意方位压印透明 PNG/SVG 手写签名或朱砂篆印（含智能反色墨水与新导入底片自动套用记忆）。
-- **Apache-2.0 全功能免费开源架构与跨平台独立桌面客户端（`v2.6`）**：
-  - **100% 开源全功能免费开放**：基于 `Apache-2.0` 开源协议完整开放全部 16F RAW 直解、81λ 光谱乳剂与迫冲药水库、8 层局部蒙版、`6400px` 无损 PNG/TIFF 与 300 DPI 画册 PDF 导出，无任何订阅锁、云端上传或激活码门禁；
+- **强传染开源与分轨资产保护架构（`v2.7.0`）**：
+  - **100% 开源全功能免费开放**：完整开放全部 16F RAW 直解、81λ 光谱乳剂与迫冲药水库、8 层局部蒙版、`6400px` 无损 PNG/TIFF 与 300 DPI 画册 PDF 导出，无任何订阅锁、云端上传或激活码门禁；
+  - **分轨知识产权保护**：自 `v2.7.0` 起主程序源码采用 **`GNU AGPL-3.0`**（防止闭源改皮售卖与闭源 SaaS 部署，并支持商业双授权），74 款色典、81λ 标定表与 34 款画框素材适用 **`CC BY-NC-ND 4.0`**（`ASSETS_LICENSE.md`）；历史发行版（`<= v2.6.1`）保留原 `Apache-2.0` 协议不变；
+  - **内置防倒卖与出处验证**：唯一官方免费发布渠道为 `github.com/MrDannyWu/lutfilms` 与 `www.lutfilms.com`，并在启动引导、关于页面与导出诊断包中内置官方免费出处提示，严禁任何第三方有偿搬运倒卖。
   - **Windows `.exe` / macOS `.dmg` 纯原生独立桌面架构**：提供无控制台黑框的纯原生独立桌面客户端（`dist/LUTFILMS/LUTFILMS.exe` / `启动桌面版.bat`）、单文件图形安装向导（`LUTFILMS_Setup_v2.6.1_x64.exe`）与 `Tauri v2` 原生 Sidecar 壳层（`desktop/src-tauri/`），支持单实例唤醒、原生系统「另存为」对话框、导出后一键定位成片、首次启动 30 秒聚光灯交互引导，以及便携式 **`.lutfilmsproj` 潜影工程归档**（`Ctrl+S / Ctrl+O` 或拖入画布秒级还原整套多图调色与手绘蒙版，兼容旧版 `.actinorproj`）。
 - **潜影配方分享卡（隐写 PNG / `.lutfilms.json`）、摄影集 Zine PDF 与宽色域母版封装**：
   - 支持导出嵌入完整拍摄 EXIF 与 `sRGB` / `Display P3` ICC v2.4 配置文件的 **4:4:4 JPEG**、**无损 PNG**、**归档 TIFF** 及批量 **ZIP**；
@@ -113,9 +115,11 @@ lutfilms/
 ├── 启动桌面版.bat                  # Windows 无黑框独立桌面客户端启动脚本
 ├── 一键打包_Windows.bat            # Windows 一键编译绿色版 + 单文件图形安装包 (.exe)
 ├── 一键打包_macOS.command          # macOS 一键构建 LUTFILMS.app + 拖拽式安装镜像 (.dmg)
-├── LICENSE                        # Apache-2.0 开源协议、品牌保留与第三方商标非关联声明
+├── LICENSE                        # GNU AGPL-3.0 开源主协议（v2.7.0+ 适用，严防闭源套壳与云端白嫖）
+├── NOTICE                         # 强制保留的作者署名、防倒卖官方出处声明与双版本协议边界说明
+├── ASSETS_LICENSE.md              # 74款色典、81λ标定曲线与34款画框资产 CC BY-NC-ND 4.0 分轨授权协议
 ├── THIRD_PARTY_NOTICES.md         # 第三方开源库许可清单、先驱致敬与商标非关联声明
-├── VERSION                        # 全栈统一语义化版本真源 (当前 v2.6.1)
+├── VERSION                        # 全栈统一语义化版本真源 (当前 v2.7.0)
 ├── CHANGELOG.md                   # 版本迭代演进日志
 ├── AGENTS.md                      # 工程规范、Git 按功能点自动 Commit 与发版准则
 ├── README.md                      # LUTFILMS · 潜影台总览与快速入口
@@ -221,7 +225,11 @@ lutfilms/
 
 ---
 
-## 开源许可与第三方商标非官方关联声明
+## 开源许可、资产分轨授权与第三方商标声明
 
-- **开源许可**：本项目源代码与官方发行版基于 **[Apache License 2.0](./LICENSE)** 协议免费开源，第三方依赖与学术先驱致敬详见 **[`THIRD_PARTY_NOTICES.md`](./THIRD_PARTY_NOTICES.md)**。
+- **官方唯一免费渠道声明**：**LUTFILMS · 潜影台** 由独立作者 **DannyWu** 发布并永久免费提供下载，唯一官方渠道为 `https://github.com/MrDannyWu/lutfilms` 与 `https://www.lutfilms.com`。**若您从闲鱼、淘宝等非官方渠道付费购得，请立即申请退款并举报违规卖家。**
+- **双轨授权体系**：
+  - **主程序源码（`v2.7.0+`）**：基于 **[GNU AGPL-3.0](./LICENSE)** 发布（任何修改分发或提供网络/云端服务均须同等开源）；企业闭源或商业 OEM 集成需联系 `mrdanny1024@gmail.com` 获取商业授权。历史版本（`<= v2.6.1`）继续适用其原 `Apache-2.0` 协议。
+  - **创意色彩与画框资产**：74 款潜影色典、81 波段标定参数表、34 款展览画框与官网设计资产适用 **[`ASSETS_LICENSE.md`](./ASSETS_LICENSE.md)**（`CC BY-NC-ND 4.0`），严禁提取转卖（摄影师使用本软件调色与装裱导出自己的摄影作品完全自由免费，不受限制）。
+  - **归属与防篡改**：所有衍生分发必须完整保留 **[`NOTICE`](./NOTICE)** 与 **[`THIRD_PARTY_NOTICES.md`](./THIRD_PARTY_NOTICES.md)**；架构防逆向与确权清单详见 **[`docs/IP_AND_ARCHITECTURE_SECURITY.md`](./docs/IP_AND_ARCHITECTURE_SECURITY.md)**。
 - **第三方商标非官方关联声明**：本软件及文档中提及的相机、镜头、胶卷、冲扫仪与相纸品牌名称（如 Fujifilm、Kodak、Leica、Hasselblad、Sony、Zeiss、Nikon、Canon、Olympus、Minolta、Ricoh、Pentax、Ilford、Polaroid 等）仅用于拍摄文件 EXIF 元数据客观指代与传统银盐感光度学术参照，相关商标均归各自权利人所有。**LUTFILMS · 潜影台** 为独立开源项目，与上述任何品牌不存在官方隶属、授权、背书或赞助关系。

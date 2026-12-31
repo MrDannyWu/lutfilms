@@ -2421,7 +2421,7 @@
         if (heroSha) heroSha.textContent = "SHA-256: " + manifest.sha256;
         var shaNote = document.getElementById("footerShaNote");
         if (shaNote) {
-          shaNote.textContent = "v" + manifest.version + " SHA-256: " + manifest.sha256.slice(0, 28) + "... · Apache-2.0";
+          shaNote.textContent = "v" + manifest.version + " SHA-256: " + manifest.sha256.slice(0, 28) + "... · AGPL-3.0";
         }
       }
     })

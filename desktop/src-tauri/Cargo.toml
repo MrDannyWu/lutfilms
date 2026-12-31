@@ -1,6 +1,6 @@
 [package]
 name = "lutfilms-desktop"
-version = "2.6.1"
+version = "2.7.0"
 description = "LUTFILMS · 潜影台 — 81-Band Spectral Darkroom & 16F Wide-Gamut Optical Bench"
 authors = ["DannyWu <mrdanny1024@gmail.com>"]
 edition = "2021"

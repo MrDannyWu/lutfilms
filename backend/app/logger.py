@@ -222,6 +222,9 @@ def format_diagnostic_report(
         f"Generated At : {now_utc}",
         f"OS Platform  : {platform.system()} {platform.release()} ({platform.machine()})",
         f"Python       : {platform.python_version()} ({sys.platform})",
+        "Origin       : Official Free Open Source — https://github.com/MrDannyWu/lutfilms (www.lutfilms.com)",
+        "Notice       : If obtained via any paid reseller, request a refund and report the seller.",
+        f"License      : Code (v2.7.0+) GNU AGPL-3.0 | Color & Frame Assets CC BY-NC-ND 4.0",
         f"Log File     : {LOG_FILE}",
         f"Ring Summary : total={summary['totalBuffered']}/{summary['capacity']} "
         f"(INFO={summary['infoCount']}, WARNING={summary['warningCount']}, ERROR={summary['errorCount']})",

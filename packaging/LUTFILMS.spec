@@ -19,11 +19,13 @@ ICONS_DIR = REPO_ROOT / "desktop" / "icons"
 VERSION_FILE = REPO_ROOT / "VERSION"
 CHANGELOG_FILE = REPO_ROOT / "CHANGELOG.md"
 LICENSE_FILE = REPO_ROOT / "LICENSE"
+NOTICE_FILE = REPO_ROOT / "NOTICE"
+ASSETS_LICENSE_FILE = REPO_ROOT / "ASSETS_LICENSE.md"
 THIRD_PARTY_NOTICES_FILE = REPO_ROOT / "THIRD_PARTY_NOTICES.md"
 ICON_ICO = ICONS_DIR / "lutfilms.ico"
 ICON_ICNS = ICONS_DIR / "lutfilms.icns"
 
-app_version = VERSION_FILE.read_text(encoding="utf-8").strip() if VERSION_FILE.is_file() else "2.6.0"
+app_version = VERSION_FILE.read_text(encoding="utf-8").strip() if VERSION_FILE.is_file() else "2.7.0"
 
 datas = [
     (str(VERSION_FILE), "."),
@@ -34,6 +36,10 @@ if CHANGELOG_FILE.is_file():
     datas.append((str(CHANGELOG_FILE), "."))
 if LICENSE_FILE.is_file():
     datas.append((str(LICENSE_FILE), "."))
+if NOTICE_FILE.is_file():
+    datas.append((str(NOTICE_FILE), "."))
+if ASSETS_LICENSE_FILE.is_file():
+    datas.append((str(ASSETS_LICENSE_FILE), "."))
 if THIRD_PARTY_NOTICES_FILE.is_file():
     datas.append((str(THIRD_PARTY_NOTICES_FILE), "."))
 
@@ -194,7 +200,7 @@ if sys.platform == "win32":
                 StringStruct("FileDescription", "LUTFILMS · 潜影台"),
                 StringStruct("FileVersion", ver_quad_str),
                 StringStruct("InternalName", "LUTFILMS"),
-                StringStruct("LegalCopyright", "Copyright (c) 2026 DannyWu. Licensed under Apache-2.0."),
+                StringStruct("LegalCopyright", "Copyright (c) 2026-2027 DannyWu. AGPL-3.0 / Assets CC BY-NC-ND 4.0."),
                 StringStruct("OriginalFilename", "LUTFILMS.exe"),
                 StringStruct("ProductName", "LUTFILMS · 潜影台"),
                 StringStruct("ProductVersion", app_version),
